@@ -1,0 +1,1627 @@
+{
+  "meta": {
+    "initialized": true,
+    "version": 4,
+    "createdAt": "2026-12-24T16:44:54.004Z",
+    "lastRunAt": "2026-12-24T16:45:58.992Z",
+    "runCount": 1,
+    "totalSent": 13
+  },
+  "health": {
+    "client-tracker": {
+      "ok": true,
+      "count": 8,
+      "detail": "OK",
+      "lastCheckedAt": "2026-12-24T16:44:54.312Z",
+      "lastOkAt": "2026-12-24T16:44:54.312Z",
+      "consecutiveFailures": 0
+    },
+    "catalog-recent": {
+      "ok": true,
+      "count": 30,
+      "detail": "OK",
+      "lastCheckedAt": "2026-12-24T16:44:54.352Z",
+      "lastOkAt": "2026-12-24T16:44:54.352Z",
+      "consecutiveFailures": 0
+    },
+    "devforum-updates": {
+      "ok": true,
+      "count": 30,
+      "detail": "OK",
+      "lastCheckedAt": "2026-12-24T16:44:54.452Z",
+      "lastOkAt": "2026-12-24T16:44:54.452Z",
+      "consecutiveFailures": 0
+    },
+    "creator-docs": {
+      "ok": true,
+      "count": 6,
+      "detail": "OK",
+      "lastCheckedAt": "2026-12-24T16:44:54.525Z",
+      "lastOkAt": "2026-12-24T16:44:54.525Z",
+      "consecutiveFailures": 0
+    },
+    "devforum-announcements": {
+      "ok": true,
+      "count": 30,
+      "detail": "OK",
+      "lastCheckedAt": "2026-12-24T16:44:54.526Z",
+      "lastOkAt": "2026-12-24T16:44:54.526Z",
+      "consecutiveFailures": 0
+    },
+    "roblox-blog": {
+      "ok": true,
+      "count": 0,
+      "detail": "OK",
+      "lastCheckedAt": "2026-12-24T16:44:54.695Z",
+      "lastOkAt": "2026-12-24T16:44:54.695Z",
+      "consecutiveFailures": 0
+    },
+    "luau-releases": {
+      "ok": true,
+      "count": 3,
+      "detail": "OK",
+      "lastCheckedAt": "2026-12-24T16:44:54.779Z",
+      "lastOkAt": "2026-12-24T16:44:54.779Z",
+      "consecutiveFailures": 0
+    },
+    "devforum-release-notes": {
+      "ok": true,
+      "count": 30,
+      "detail": "OK",
+      "lastCheckedAt": "2026-12-24T16:44:54.793Z",
+      "lastOkAt": "2026-12-24T16:44:54.793Z",
+      "consecutiveFailures": 0
+    },
+    "bing-roblox-leak": {
+      "ok": true,
+      "count": 10,
+      "detail": "OK",
+      "lastCheckedAt": "2026-12-24T16:44:55.008Z",
+      "lastOkAt": "2026-12-24T16:44:55.008Z",
+      "consecutiveFailures": 0
+    },
+    "devforum-latest": {
+      "ok": true,
+      "count": 30,
+      "detail": "OK",
+      "lastCheckedAt": "2026-12-24T16:44:55.077Z",
+      "lastOkAt": "2026-12-24T16:44:55.077Z",
+      "consecutiveFailures": 0
+    },
+    "bing-roblox-map": {
+      "ok": true,
+      "count": 2,
+      "detail": "OK",
+      "lastCheckedAt": "2026-12-24T16:44:55.257Z",
+      "lastOkAt": "2026-12-24T16:44:55.257Z",
+      "consecutiveFailures": 0
+    },
+    "gnews-roblox-leak": {
+      "ok": true,
+      "count": 100,
+      "detail": "OK",
+      "lastCheckedAt": "2026-12-24T16:44:55.733Z",
+      "lastOkAt": "2026-12-24T16:44:55.733Z",
+      "consecutiveFailures": 0
+    },
+    "gnews-roblox-map": {
+      "ok": true,
+      "count": 100,
+      "detail": "OK",
+      "lastCheckedAt": "2026-12-24T16:44:56.058Z",
+      "lastOkAt": "2026-12-24T16:44:56.058Z",
+      "consecutiveFailures": 0
+    },
+    "gnews-roblox-id": {
+      "ok": true,
+      "count": 100,
+      "detail": "OK",
+      "lastCheckedAt": "2026-12-24T16:44:56.395Z",
+      "lastOkAt": "2026-12-24T16:44:56.395Z",
+      "consecutiveFailures": 0
+    },
+    "gnews-roblox-dev": {
+      "ok": true,
+      "count": 100,
+      "detail": "OK",
+      "lastCheckedAt": "2026-12-24T16:44:56.791Z",
+      "lastOkAt": "2026-12-24T16:44:56.791Z",
+      "consecutiveFailures": 0
+    },
+    "catalog-collectibles": {
+      "ok": false,
+      "count": 0,
+      "detail": "HTTP 400",
+      "lastCheckedAt": "2026-12-24T16:45:04.793Z",
+      "lastOkAt": null,
+      "consecutiveFailures": 1
+    },
+    "catalog-accessories": {
+      "ok": false,
+      "count": 0,
+      "detail": "HTTP 429",
+      "lastCheckedAt": "2026-12-24T16:45:15.293Z",
+      "lastOkAt": null,
+      "consecutiveFailures": 1
+    },
+    "catalog-free": {
+      "ok": false,
+      "count": 0,
+      "detail": "HTTP 429",
+      "lastCheckedAt": "2026-12-24T16:45:25.814Z",
+      "lastOkAt": null,
+      "consecutiveFailures": 1
+    }
+  },
+  "items": {
+    "Asset:101288120429190": {
+      "name": "oanibg1final",
+      "price": null,
+      "status": "Off Sale",
+      "restrictions": [],
+      "remaining": null,
+      "itemType": "Asset",
+      "creator": "oani",
+      "lastSeenAt": 1798130725814
+    },
+    "Asset:93770640490443": {
+      "name": "Moonlit Haven",
+      "price": null,
+      "status": "Off Sale",
+      "restrictions": [],
+      "remaining": null,
+      "itemType": "Asset",
+      "creator": "Racknor900",
+      "lastSeenAt": 1798130725814
+    },
+    "Asset:87013453776956": {
+      "name": "Pomni (✔)",
+      "price": 105,
+      "status": "On Sale",
+      "restrictions": [],
+      "remaining": 0,
+      "itemType": "Asset",
+      "creator": "Dimacooldude group",
+      "lastSeenAt": 1798130725814
+    },
+    "Asset:139222958952227": {
+      "name": "Black+Pink",
+      "price": null,
+      "status": "Off Sale",
+      "restrictions": [],
+      "remaining": null,
+      "itemType": "Asset",
+      "creator": "RibcageFeast",
+      "lastSeenAt": 1798130725814
+    },
+    "Asset:139041776803740": {
+      "name": "Polish Flag Armband [L]",
+      "price": 60,
+      "status": "On Sale",
+      "restrictions": [],
+      "remaining": 0,
+      "itemType": "Asset",
+      "creator": "Guangxi Depot",
+      "lastSeenAt": 1798130725814
+    },
+    "Asset:126780068908179": {
+      "name": "Military Police MP Armband [L]",
+      "price": 60,
+      "status": "On Sale",
+      "restrictions": [],
+      "remaining": 0,
+      "itemType": "Asset",
+      "creator": "Guangxi Depot",
+      "lastSeenAt": 1798130725814
+    },
+    "Asset:117148474834493": {
+      "name": "ll",
+      "price": null,
+      "status": "Off Sale",
+      "restrictions": [],
+      "remaining": null,
+      "itemType": "Asset",
+      "creator": "Lzg002",
+      "lastSeenAt": 1798130725814
+    },
+    "Asset:119044481697891": {
+      "name": "paisaje",
+      "price": null,
+      "status": "Off Sale",
+      "restrictions": [],
+      "remaining": null,
+      "itemType": "Asset",
+      "creator": "axel_elpapu4",
+      "lastSeenAt": 1798130725814
+    },
+    "Asset:116420668642569": {
+      "name": "Feliz Navidad",
+      "price": null,
+      "status": "Off Sale",
+      "restrictions": [],
+      "remaining": null,
+      "itemType": "Asset",
+      "creator": "Thepatoyolo7",
+      "lastSeenAt": 1798130725814
+    },
+    "Asset:84356775560812": {
+      "name": "Rose",
+      "price": null,
+      "status": "Off Sale",
+      "restrictions": [],
+      "remaining": null,
+      "itemType": "Asset",
+      "creator": "hayliekitty001",
+      "lastSeenAt": 1798130725814
+    },
+    "Asset:88933902926842": {
+      "name": "Polish WW2 Resistance Armband [L]",
+      "price": 60,
+      "status": "On Sale",
+      "restrictions": [],
+      "remaining": 0,
+      "itemType": "Asset",
+      "creator": "Guangxi Depot",
+      "lastSeenAt": 1798130725814
+    },
+    "Asset:108273235867841": {
+      "name": "Russian Flag Armband [L]",
+      "price": 60,
+      "status": "On Sale",
+      "restrictions": [],
+      "remaining": 0,
+      "itemType": "Asset",
+      "creator": "Guangxi Depot",
+      "lastSeenAt": 1798130725814
+    },
+    "Asset:133906551835622": {
+      "name": "Solaris' Wings | Phase 1",
+      "price": 140,
+      "status": "On Sale",
+      "restrictions": [],
+      "remaining": 0,
+      "itemType": "Asset",
+      "creator": "Dispatched Office",
+      "lastSeenAt": 1798130725814
+    },
+    "Asset:114668811770196": {
+      "name": "La cool thingy",
+      "price": null,
+      "status": "Off Sale",
+      "restrictions": [],
+      "remaining": null,
+      "itemType": "Asset",
+      "creator": "B_Man2319",
+      "lastSeenAt": 1798130725814
+    },
+    "Asset:100582964939354": {
+      "name": "크리스마스",
+      "price": null,
+      "status": "Off Sale",
+      "restrictions": [],
+      "remaining": null,
+      "itemType": "Asset",
+      "creator": "xhensha",
+      "lastSeenAt": 1798130725814
+    },
+    "Asset:93458107711695": {
+      "name": "︵ my princess lola   ˚ ♡ ｡˚ ",
+      "price": 0,
+      "status": "On Sale",
+      "restrictions": [
+        "Collectible"
+      ],
+      "remaining": 0,
+      "itemType": "Asset",
+      "creator": "awh blush",
+      "lastSeenAt": 1798130725814
+    },
+    "Asset:136731141642771": {
+      "name": "✿ ︵ lele tiara   ˚ ♡ ｡˚ ",
+      "price": 0,
+      "status": "On Sale",
+      "restrictions": [
+        "Collectible"
+      ],
+      "remaining": 0,
+      "itemType": "Asset",
+      "creator": "awh blush",
+      "lastSeenAt": 1798130725814
+    },
+    "Asset:131251097522983": {
+      "name": "flores💜",
+      "price": null,
+      "status": "Off Sale",
+      "restrictions": [],
+      "remaining": null,
+      "itemType": "Asset",
+      "creator": "kytty_1627",
+      "lastSeenAt": 1798130725814
+    },
+    "Asset:104281774874741": {
+      "name": "✿ ︵ sugary headsign   ˚ ♡ ｡˚ ",
+      "price": 0,
+      "status": "On Sale",
+      "restrictions": [
+        "Collectible"
+      ],
+      "remaining": 1,
+      "itemType": "Asset",
+      "creator": "awh blush",
+      "lastSeenAt": 1798130725814
+    },
+    "Asset:102007577868251": {
+      "name": "✿ ︵ sofi nomnom   ˚ ♡ ｡˚ ",
+      "price": 0,
+      "status": "On Sale",
+      "restrictions": [
+        "Collectible"
+      ],
+      "remaining": 1,
+      "itemType": "Asset",
+      "creator": "awh blush",
+      "lastSeenAt": 1798130725814
+    },
+    "Asset:92212237514489": {
+      "name": "French Resistance ww2 Armband [L]",
+      "price": 60,
+      "status": "On Sale",
+      "restrictions": [],
+      "remaining": 0,
+      "itemType": "Asset",
+      "creator": "Guangxi Depot",
+      "lastSeenAt": 1798130725814
+    },
+    "Asset:88348982516560": {
+      "name": "NATO Military Police MP Armband [L]",
+      "price": 60,
+      "status": "On Sale",
+      "restrictions": [],
+      "remaining": 0,
+      "itemType": "Asset",
+      "creator": "Guangxi Depot",
+      "lastSeenAt": 1798130725814
+    },
+    "Asset:83333132527368": {
+      "name": "eu",
+      "price": null,
+      "status": "Off Sale",
+      "restrictions": [],
+      "remaining": null,
+      "itemType": "Asset",
+      "creator": "admin24265",
+      "lastSeenAt": 1798130725814
+    },
+    "Asset:128162845911688": {
+      "name": "Jobys zoo",
+      "price": null,
+      "status": "Off Sale",
+      "restrictions": [],
+      "remaining": null,
+      "itemType": "Asset",
+      "creator": "joby0618",
+      "lastSeenAt": 1798130725814
+    },
+    "Asset:104842770421729": {
+      "name": "CASTLE",
+      "price": null,
+      "status": "Off Sale",
+      "restrictions": [],
+      "remaining": null,
+      "itemType": "Asset",
+      "creator": "yeyeyeyhaloguys",
+      "lastSeenAt": 1798130725814
+    },
+    "Asset:74408388915919": {
+      "name": "Anarchy Symbol Armband [L]",
+      "price": 60,
+      "status": "On Sale",
+      "restrictions": [],
+      "remaining": 0,
+      "itemType": "Asset",
+      "creator": "Guangxi Mall",
+      "lastSeenAt": 1798130725814
+    },
+    "Asset:97140266173504": {
+      "name": "red heart",
+      "price": null,
+      "status": "Off Sale",
+      "restrictions": [],
+      "remaining": null,
+      "itemType": "Asset",
+      "creator": "flwrxxyy",
+      "lastSeenAt": 1798130725814
+    },
+    "Asset:133951688112824": {
+      "name": "Sakura",
+      "price": null,
+      "status": "Off Sale",
+      "restrictions": [],
+      "remaining": null,
+      "itemType": "Asset",
+      "creator": "Kaya_cola44",
+      "lastSeenAt": 1798130725814
+    },
+    "Asset:133019501516786": {
+      "name": "SCP Foundation Armband [L]",
+      "price": 60,
+      "status": "On Sale",
+      "restrictions": [],
+      "remaining": 0,
+      "itemType": "Asset",
+      "creator": "Guangxi Mall",
+      "lastSeenAt": 1798130725814
+    },
+    "Asset:131713839918012": {
+      "name": "Noir Gothic Bunny Backpack",
+      "price": 145,
+      "status": "On Sale",
+      "restrictions": [],
+      "remaining": 0,
+      "itemType": "Asset",
+      "creator": "RespectMoneyPower",
+      "lastSeenAt": 1798130725814
+    }
+  },
+  "maps": {},
+  "placeToUniverse": {},
+  "posts": [
+    "gh:client-tracker:b044d34a6e6a",
+    "gh:client-tracker:4b389aa8d1b1",
+    "gh:client-tracker:9008513457c7",
+    "gh:client-tracker:b2b4c31e453e",
+    "gh:client-tracker:c35bde6d5288",
+    "gh:client-tracker:6be9a5349f95",
+    "df:3170997",
+    "df:27616",
+    "df:5038569",
+    "df:5038555",
+    "df:5035788",
+    "df:5035761",
+    "df:5035727",
+    "df:5035700",
+    "df:5035671",
+    "df:5035650",
+    "df:5035614",
+    "df:5035493",
+    "df:5035446",
+    "df:5035325",
+    "gh:creator-docs:83b1fed70ebf",
+    "gh:creator-docs:e5efd264111b",
+    "gh:creator-docs:09adc49c00d9",
+    "gh:creator-docs:ee698cc69148",
+    "gh:creator-docs:e41b664146e8",
+    "gh:creator-docs:f54a821307bb",
+    "df:19285",
+    "df:5034023",
+    "ghluau:488184338",
+    "ghluau:478849302",
+    "ghluau:469701683",
+    "df:60921",
+    "df:5034216",
+    "df:5025242",
+    "df:5011481",
+    "df:4994771",
+    "df:4985911",
+    "df:4977079",
+    "df:4960754",
+    "df:4949081",
+    "df:4936061",
+    "df:4921935",
+    "df:4906281",
+    "df:4888724",
+    "df:4876745",
+    "rss:bing-roblox-leak:6bab177159c0d3c2",
+    "rss:bing-roblox-leak:dc844fe46abcbe46",
+    "rss:bing-roblox-leak:4fa359be0934af30",
+    "rss:bing-roblox-leak:336e32659b23d07f",
+    "rss:bing-roblox-leak:309e15301c32b068",
+    "rss:bing-roblox-leak:949fbd64ff3cebe3",
+    "rss:bing-roblox-leak:c19df9efc6e2aed3",
+    "rss:bing-roblox-leak:bc31bfc3a26b5d5b",
+    "rss:bing-roblox-leak:5b771201d279dc5f",
+    "rss:bing-roblox-leak:a16a0c4e3eef69e2",
+    "df:5046612",
+    "df:5022144",
+    "df:5046817",
+    "df:5046818",
+    "df:5046512",
+    "df:4859773",
+    "df:5011479",
+    "df:5046711",
+    "df:4930524",
+    "df:5046775",
+    "df:5045925",
+    "df:5037089",
+    "df:5046771",
+    "rss:bing-roblox-map:8b74a3d11b0f59ee",
+    "rss:bing-roblox-map:336e32659b23d07f",
+    "rss:gnews-roblox-leak:7fb81e302639a33c",
+    "rss:gnews-roblox-leak:fe27d4325ded5b08",
+    "rss:gnews-roblox-leak:7c11243acf0ca57b",
+    "rss:gnews-roblox-leak:46d7b098d18e84ba",
+    "rss:gnews-roblox-leak:7f9e5db9fa5ea90c",
+    "rss:gnews-roblox-leak:5557646049a910a9",
+    "rss:gnews-roblox-leak:b3b5c33b0c4a1c58",
+    "rss:gnews-roblox-leak:4a9edde96ad1fb9f",
+    "rss:gnews-roblox-leak:3a1809067ca97412",
+    "rss:gnews-roblox-leak:de5b407c68b0c08e",
+    "rss:gnews-roblox-leak:dbc9fcd4aafad393",
+    "rss:gnews-roblox-leak:770c838d4c4ed85a",
+    "rss:gnews-roblox-map:b9354f6cc0e8c9d5",
+    "rss:gnews-roblox-map:24c28f52b10d24c1",
+    "rss:gnews-roblox-map:26708204a9337555",
+    "rss:gnews-roblox-map:b9e5267108298e97",
+    "rss:gnews-roblox-map:7280814a59188a22",
+    "rss:gnews-roblox-map:99fdbf0c1870bda8",
+    "rss:gnews-roblox-map:b27e1529db171cb9",
+    "rss:gnews-roblox-map:407d99d7cc893896",
+    "rss:gnews-roblox-map:415d41d1fdf5aee9",
+    "rss:gnews-roblox-map:d0e2389b12461c42",
+    "rss:gnews-roblox-map:a13f69c0aed0b482",
+    "rss:gnews-roblox-map:f58980f299456563",
+    "rss:gnews-roblox-id:b57d8fe561077ef4",
+    "rss:gnews-roblox-id:9a642b4b1ab25af7",
+    "rss:gnews-roblox-id:d61ccf7080f1d4e8",
+    "rss:gnews-roblox-id:bb5f32669ce3fc63",
+    "rss:gnews-roblox-id:0850dfa52982d271",
+    "rss:gnews-roblox-id:bda2e5b7e8ce2ec4",
+    "rss:gnews-roblox-id:b6b8a8334ed0c5f9",
+    "rss:gnews-roblox-id:8634dadf831790be",
+    "rss:gnews-roblox-id:f740fcd445392231",
+    "rss:gnews-roblox-id:e05ab06736c38a35",
+    "rss:gnews-roblox-id:d4339db3c9673ee9",
+    "rss:gnews-roblox-id:4e3c65e8060a5bf2",
+    "rss:gnews-roblox-dev:9f773aabebe9d4c6",
+    "rss:gnews-roblox-dev:48130efe86e997f2",
+    "rss:gnews-roblox-dev:b731bd88a3136548",
+    "rss:gnews-roblox-dev:ba7d323eb1600083",
+    "rss:gnews-roblox-dev:4d95b3e5425337da",
+    "rss:gnews-roblox-dev:c8e2e960510b62b9",
+    "rss:gnews-roblox-dev:770c838d4c4ed85a",
+    "rss:gnews-roblox-dev:837c01389934e334",
+    "rss:gnews-roblox-dev:7d24e270f4da376e",
+    "rss:gnews-roblox-dev:41b87ca89f48a7cf",
+    "rss:gnews-roblox-dev:26af05e523ad2e44",
+    "rss:gnews-roblox-dev:2a0405eda48a898e"
+  ],
+  "recentTitles": [
+    {
+      "tokens": [
+        "roblox",
+        "developer",
+        "forum",
+        "rules",
+        "international",
+        "communities"
+      ],
+      "t": 1798130694452
+    },
+    {
+      "tokens": [
+        "about",
+        "updates",
+        "category"
+      ],
+      "t": 1798130694453
+    },
+    {
+      "tokens": [
+        "weekly",
+        "recap",
+        "december"
+      ],
+      "t": 1798130694453
+    },
+    {
+      "tokens": [
+        "early",
+        "access",
+        "program",
+        "headless",
+        "roblox",
+        "studio",
+        "mcp"
+      ],
+      "t": 1798130694453
+    },
+    {
+      "tokens": [
+        "beta",
+        "game",
+        "server",
+        "apis",
+        "team",
+        "test",
+        "team",
+        "create"
+      ],
+      "t": 1798130694453
+    },
+    {
+      "tokens": [
+        "open",
+        "cloud",
+        "apis",
+        "automating",
+        "game",
+        "workflows"
+      ],
+      "t": 1798130694454
+    },
+    {
+      "tokens": [
+        "run",
+        "more",
+        "than",
+        "one",
+        "team",
+        "test",
+        "place"
+      ],
+      "t": 1798130694454
+    },
+    {
+      "tokens": [
+        "beta",
+        "goal",
+        "longer",
+        "play",
+        "sessions",
+        "playtest",
+        "real",
+        "players"
+      ],
+      "t": 1798130694454
+    },
+    {
+      "tokens": [
+        "studio",
+        "updates",
+        "better",
+        "studio",
+        "performance",
+        "mcp",
+        "capabilities"
+      ],
+      "t": 1798130694454
+    },
+    {
+      "tokens": [
+        "flag",
+        "editor",
+        "now",
+        "available",
+        "studio"
+      ],
+      "t": 1798130694454
+    },
+    {
+      "tokens": [
+        "server",
+        "authority",
+        "improvements",
+        "what",
+        "next"
+      ],
+      "t": 1798130694454
+    },
+    {
+      "tokens": [
+        "serialize",
+        "datatypes",
+        "tables",
+        "serializevalue"
+      ],
+      "t": 1798130694454
+    },
+    {
+      "tokens": [
+        "early",
+        "access",
+        "improved",
+        "navigation",
+        "better",
+        "pathfinding",
+        "npcs",
+        "every",
+        "size"
+      ],
+      "t": 1798130694454
+    },
+    {
+      "tokens": [
+        "full",
+        "release",
+        "luau",
+        "asset",
+        "creation",
+        "apis",
+        "plugins",
+        "mcp",
+        "open",
+        "cloud"
+      ],
+      "t": 1798130694454
+    },
+    {
+      "tokens": [
+        "about",
+        "announcements",
+        "category"
+      ],
+      "t": 1798130694526
+    },
+    {
+      "tokens": [
+        "inventory",
+        "privacy",
+        "update",
+        "marketplaceservice",
+        "bundle",
+        "ownership",
+        "checks"
+      ],
+      "t": 1798130694526
+    },
+    {
+      "tokens": [
+        "about",
+        "release",
+        "notes",
+        "category"
+      ],
+      "t": 1798130694793
+    },
+    {
+      "tokens": [
+        "release",
+        "notes",
+        "751"
+      ],
+      "t": 1798130694793
+    },
+    {
+      "tokens": [
+        "release",
+        "notes",
+        "750"
+      ],
+      "t": 1798130694794
+    },
+    {
+      "tokens": [
+        "release",
+        "notes",
+        "749"
+      ],
+      "t": 1798130694794
+    },
+    {
+      "tokens": [
+        "release",
+        "notes",
+        "748"
+      ],
+      "t": 1798130694794
+    },
+    {
+      "tokens": [
+        "release",
+        "notes",
+        "747"
+      ],
+      "t": 1798130694794
+    },
+    {
+      "tokens": [
+        "release",
+        "notes",
+        "746"
+      ],
+      "t": 1798130694794
+    },
+    {
+      "tokens": [
+        "release",
+        "notes",
+        "745"
+      ],
+      "t": 1798130694794
+    },
+    {
+      "tokens": [
+        "release",
+        "notes",
+        "744"
+      ],
+      "t": 1798130694794
+    },
+    {
+      "tokens": [
+        "release",
+        "notes",
+        "743"
+      ],
+      "t": 1798130694794
+    },
+    {
+      "tokens": [
+        "release",
+        "notes",
+        "742"
+      ],
+      "t": 1798130694794
+    },
+    {
+      "tokens": [
+        "release",
+        "notes",
+        "741"
+      ],
+      "t": 1798130694794
+    },
+    {
+      "tokens": [
+        "release",
+        "notes",
+        "740"
+      ],
+      "t": 1798130694794
+    },
+    {
+      "tokens": [
+        "release",
+        "notes",
+        "739"
+      ],
+      "t": 1798130694794
+    },
+    {
+      "tokens": [
+        "roblox",
+        "pay",
+        "75m",
+        "settle",
+        "texas",
+        "child",
+        "safety",
+        "lawsuit"
+      ],
+      "t": 1798130695008
+    },
+    {
+      "tokens": [
+        "roblox",
+        "faces",
+        "ftc",
+        "child",
+        "safety",
+        "lawsuit",
+        "what",
+        "users",
+        "should",
+        "know"
+      ],
+      "t": 1798130695008
+    },
+    {
+      "tokens": [
+        "ftc",
+        "two",
+        "states",
+        "sue",
+        "roblox",
+        "over",
+        "alleged",
+        "child",
+        "safety",
+        "violations"
+      ],
+      "t": 1798130695008
+    },
+    {
+      "tokens": [
+        "child",
+        "plays",
+        "roblox",
+        "texas",
+        "just",
+        "won",
+        "million",
+        "promised",
+        "safety",
+        "changes"
+      ],
+      "t": 1798130695008
+    },
+    {
+      "tokens": [
+        "ftc",
+        "sues",
+        "roblox",
+        "ceo",
+        "over",
+        "child",
+        "safety",
+        "privacy"
+      ],
+      "t": 1798130695008
+    },
+    {
+      "tokens": [
+        "government",
+        "officially",
+        "suing",
+        "roblox"
+      ],
+      "t": 1798130695008
+    },
+    {
+      "tokens": [
+        "roblox",
+        "introduce",
+        "age",
+        "based",
+        "accounts",
+        "latest",
+        "effort",
+        "shore",
+        "safety",
+        "measures"
+      ],
+      "t": 1798130695008
+    },
+    {
+      "tokens": [
+        "roblox",
+        "reality",
+        "mode",
+        "preview",
+        "here",
+        "erase",
+        "iconic",
+        "blocky",
+        "look"
+      ],
+      "t": 1798130695008
+    },
+    {
+      "tokens": [
+        "roblox",
+        "rblx",
+        "has",
+        "rebounded",
+        "since",
+        "its",
+        "november",
+        "selloff",
+        "its",
+        "cfo",
+        "expected",
+        "modest",
+        "headwind",
+        "gta",
+        "buy"
+      ],
+      "t": 1798130695008
+    },
+    {
+      "tokens": [
+        "action",
+        "required",
+        "avatar",
+        "joint",
+        "upgrade",
+        "february"
+      ],
+      "t": 1798130695077
+    },
+    {
+      "tokens": [
+        "roblox",
+        "siren",
+        "invasion",
+        "codes",
+        "december",
+        "2026"
+      ],
+      "t": 1798130695258
+    },
+    {
+      "tokens": [
+        "roblox",
+        "agrees",
+        "million",
+        "settlement",
+        "texas",
+        "child",
+        "safety",
+        "changes"
+      ],
+      "t": 1798130695733
+    },
+    {
+      "tokens": [
+        "gakuran",
+        "codes",
+        "december",
+        "2026"
+      ],
+      "t": 1798130695733
+    },
+    {
+      "tokens": [
+        "ftc",
+        "pennsylvania",
+        "utah",
+        "sue",
+        "roblox",
+        "alleging",
+        "child",
+        "safety",
+        "privacy",
+        "violations"
+      ],
+      "t": 1798130695733
+    },
+    {
+      "tokens": [
+        "wwe",
+        "launches",
+        "wrestling",
+        "game",
+        "roblox"
+      ],
+      "t": 1798130695733
+    },
+    {
+      "tokens": [
+        "ftc",
+        "sues",
+        "roblox",
+        "over",
+        "empty",
+        "promises",
+        "about",
+        "child",
+        "safety"
+      ],
+      "t": 1798130695733
+    },
+    {
+      "tokens": [
+        "roblox",
+        "player",
+        "activity",
+        "surges",
+        "december",
+        "helped",
+        "games",
+        "oppenheimer",
+        "says"
+      ],
+      "t": 1798130695733
+    },
+    {
+      "tokens": [
+        "roblox",
+        "next",
+        "wave",
+        "growth",
+        "could",
+        "come",
+        "adult",
+        "gamers"
+      ],
+      "t": 1798130695733
+    },
+    {
+      "tokens": [
+        "roblox",
+        "dmg",
+        "per",
+        "revive",
+        "codes",
+        "december",
+        "2026"
+      ],
+      "t": 1798130695733
+    },
+    {
+      "tokens": [
+        "ishin",
+        "codes",
+        "december",
+        "2026"
+      ],
+      "t": 1798130695733
+    },
+    {
+      "tokens": [
+        "more",
+        "ads",
+        "coming",
+        "roblox",
+        "measurement",
+        "technology",
+        "coming",
+        "them"
+      ],
+      "t": 1798130695734
+    },
+    {
+      "tokens": [
+        "roblox",
+        "rivals",
+        "first",
+        "person",
+        "shooter",
+        "join",
+        "saudi",
+        "arabia",
+        "inaugural",
+        "esports",
+        "nations",
+        "cup",
+        "2027",
+        "exclusive"
+      ],
+      "t": 1798130695734
+    },
+    {
+      "tokens": [
+        "anime",
+        "crusaders",
+        "codes",
+        "december",
+        "2026"
+      ],
+      "t": 1798130695734
+    },
+    {
+      "tokens": [
+        "roblox",
+        "ball",
+        "ball",
+        "redeem",
+        "codes"
+      ],
+      "t": 1798130696058
+    },
+    {
+      "tokens": [
+        "roblox",
+        "giftsplosion",
+        "2026",
+        "event",
+        "start",
+        "date",
+        "rewards",
+        "more"
+      ],
+      "t": 1798130696059
+    },
+    {
+      "tokens": [
+        "roblox",
+        "throw",
+        "food",
+        "baddies",
+        "redeem",
+        "codes"
+      ],
+      "t": 1798130696059
+    },
+    {
+      "tokens": [
+        "roblox",
+        "defeat",
+        "ragdolls",
+        "powers",
+        "redeem",
+        "codes"
+      ],
+      "t": 1798130696059
+    },
+    {
+      "tokens": [
+        "roblox",
+        "legacy",
+        "redeem",
+        "codes"
+      ],
+      "t": 1798130696059
+    },
+    {
+      "tokens": [
+        "roblox",
+        "bloxng",
+        "redeem",
+        "codes"
+      ],
+      "t": 1798130696059
+    },
+    {
+      "tokens": [
+        "roblox",
+        "drill",
+        "earth",
+        "core",
+        "redeem",
+        "codes"
+      ],
+      "t": 1798130696059
+    },
+    {
+      "tokens": [
+        "roblox",
+        "grimoires",
+        "era",
+        "redeem",
+        "codes"
+      ],
+      "t": 1798130696059
+    },
+    {
+      "tokens": [
+        "roblox",
+        "anime",
+        "nexus",
+        "rng",
+        "redeem",
+        "codes"
+      ],
+      "t": 1798130696059
+    },
+    {
+      "tokens": [
+        "roblox",
+        "ragdoll",
+        "playground",
+        "redeem",
+        "codes"
+      ],
+      "t": 1798130696059
+    },
+    {
+      "tokens": [
+        "roblox",
+        "cameraman",
+        "tower",
+        "defense",
+        "redeem",
+        "codes"
+      ],
+      "t": 1798130696059
+    },
+    {
+      "tokens": [
+        "roblox",
+        "jood",
+        "piece",
+        "redeem",
+        "codes"
+      ],
+      "t": 1798130696059
+    },
+    {
+      "tokens": [
+        "defeat",
+        "every",
+        "era",
+        "codes",
+        "roblox",
+        "terbaru",
+        "cara",
+        "redeem"
+      ],
+      "t": 1798130696396
+    },
+    {
+      "tokens": [
+        "kode",
+        "redeem",
+        "steal",
+        "anime",
+        "pack",
+        "roblox",
+        "terbaru",
+        "desember",
+        "2026",
+        "klaim",
+        "kode",
+        "aktif"
+      ],
+      "t": 1798130696396
+    },
+    {
+      "tokens": [
+        "kode",
+        "redeem",
+        "blue",
+        "lock",
+        "rivals",
+        "roblox",
+        "desember",
+        "2026"
+      ],
+      "t": 1798130696396
+    },
+    {
+      "tokens": [
+        "update",
+        "kode",
+        "redeem",
+        "fisch",
+        "roblox",
+        "desember",
+        "2026",
+        "pilihan",
+        "hadiah",
+        "menanti"
+      ],
+      "t": 1798130696396
+    },
+    {
+      "tokens": [
+        "bagaimana",
+        "roblox",
+        "menggunakan",
+        "meninjau",
+        "000",
+        "perubahan",
+        "kode",
+        "setiap",
+        "minggu"
+      ],
+      "t": 1798130696396
+    },
+    {
+      "tokens": [
+        "kode",
+        "redeem",
+        "shinobi",
+        "origins",
+        "roblox",
+        "desember",
+        "2026",
+        "755",
+        "spins",
+        "gratis"
+      ],
+      "t": 1798130696396
+    },
+    {
+      "tokens": [
+        "daftar",
+        "redeem",
+        "codes",
+        "anime",
+        "pixel",
+        "legends",
+        "roblox",
+        "desember",
+        "2026",
+        "terbaru"
+      ],
+      "t": 1798130696396
+    },
+    {
+      "tokens": [
+        "kode",
+        "shinobi",
+        "origins",
+        "roblox",
+        "terbaru",
+        "desember",
+        "2026",
+        "cara",
+        "redeem",
+        "nya"
+      ],
+      "t": 1798130696396
+    },
+    {
+      "tokens": [
+        "jadwal",
+        "event",
+        "natal",
+        "roblox",
+        "2026",
+        "game",
+        "hadiahnya"
+      ],
+      "t": 1798130696396
+    },
+    {
+      "tokens": [
+        "reverse",
+        "tower",
+        "defense",
+        "codes",
+        "terbaru",
+        "desember",
+        "2026"
+      ],
+      "t": 1798130696396
+    },
+    {
+      "tokens": [
+        "kode",
+        "redeem",
+        "roll",
+        "knights",
+        "fight",
+        "roblox",
+        "terbaru",
+        "desember",
+        "2026",
+        "kode",
+        "aktif"
+      ],
+      "t": 1798130696396
+    },
+    {
+      "tokens": [
+        "siren",
+        "invasion",
+        "codes",
+        "terbaru",
+        "2026"
+      ],
+      "t": 1798130696397
+    },
+    {
+      "tokens": [
+        "wilson",
+        "sonsini",
+        "advises",
+        "roblox",
+        "acquisitions",
+        "customuse",
+        "flowstate"
+      ],
+      "t": 1798130696792
+    },
+    {
+      "tokens": [
+        "roblox",
+        "gift",
+        "card",
+        "redeem",
+        "get",
+        "robux"
+      ],
+      "t": 1798130696792
+    },
+    {
+      "tokens": [
+        "key",
+        "mena",
+        "trends",
+        "2026",
+        "saudi",
+        "ownership",
+        "era",
+        "publisher",
+        "debate",
+        "roblox",
+        "role"
+      ],
+      "t": 1798130696792
+    },
+    {
+      "tokens": [
+        "roblox",
+        "open",
+        "cloud",
+        "apis",
+        "expand"
+      ],
+      "t": 1798130696792
+    },
+    {
+      "tokens": [
+        "publish",
+        "listen",
+        "improve",
+        "feedback",
+        "loop",
+        "behind",
+        "creator",
+        "success"
+      ],
+      "t": 1798130696792
+    },
+    {
+      "tokens": [
+        "roblox",
+        "alternatives",
+        "minecraft",
+        "fortnite",
+        "900m",
+        "paid"
+      ],
+      "t": 1798130696792
+    },
+    {
+      "tokens": [
+        "roblox",
+        "launches",
+        "creator",
+        "program",
+        "devs",
+        "bring",
+        "games",
+        "its",
+        "platform",
+        "free"
+      ],
+      "t": 1798130696792
+    },
+    {
+      "tokens": [
+        "roblox",
+        "ceo",
+        "reply",
+        "ftc",
+        "child",
+        "safety",
+        "lawsuit",
+        "don",
+        "push",
+        "kids",
+        "off",
+        "safest",
+        "platforms"
+      ],
+      "t": 1798130696792
+    },
+    {
+      "tokens": [
+        "calamity",
+        "roblox",
+        "tier",
+        "list",
+        "best",
+        "techniques",
+        "clans",
+        "builds"
+      ],
+      "t": 1798130696792
+    },
+    {
+      "tokens": [
+        "rblx",
+        "stock",
+        "focus",
+        "ftc",
+        "sues",
+        "roblox",
+        "ceo",
+        "baszucki",
+        "over",
+        "child",
+        "safety",
+        "privacy",
+        "claims"
+      ],
+      "t": 1798130696792
+    },
+    {
+      "tokens": [
+        "coda",
+        "partners",
+        "roblox",
+        "expand",
+        "access",
+        "robux",
+        "across",
+        "southeast",
+        "asia"
+      ],
+      "t": 1798130696792
+    }
+  ]
+}
