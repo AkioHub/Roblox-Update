@@ -1,13 +1,13 @@
-name: Akio Multi-Feed Watcher
+name: Roblox Intel Watcher
 
 on:
   schedule:
-    # Tiap 30 menit di menit :17 & :47 (ganti ke "17 * * * *" kalau mau 60 menit sekali)
+    # Jalan tiap 30 menit di menit :17 & :47
     - cron: "17,47 * * * *"
   workflow_dispatch:
     inputs:
       force_first_run:
-        description: "Kirim ulang snapshot First Run + sampel live ke Discord?"
+        description: "Kirim ulang snapshot + sampel semua kategori ke Discord?"
         required: false
         type: boolean
         default: false
@@ -16,7 +16,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: akio-feed-watcher
+  group: roblox-intel-watcher
   cancel-in-progress: false
 
 jobs:
@@ -34,28 +34,31 @@ jobs:
         with:
           node-version: "20"
 
-      - name: Run multi-feed watcher
+      - name: Run Roblox Intel watcher
         env:
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
-          # Opsional: isi di Secrets kalau mau pisah channel Discord
+          # Opsional kalau mau pisah channel Discord per kategori:
+          WEBHOOK_KATALOG: ${{ secrets.WEBHOOK_KATALOG }}
           WEBHOOK_MARKETPLACE: ${{ secrets.WEBHOOK_MARKETPLACE }}
-          WEBHOOK_NEWS: ${{ secrets.WEBHOOK_NEWS }}
+          WEBHOOK_DEVELOPER: ${{ secrets.WEBHOOK_DEVELOPER }}
+          WEBHOOK_MAP: ${{ secrets.WEBHOOK_MAP }}
           WEBHOOK_LEAKS: ${{ secrets.WEBHOOK_LEAKS }}
+          WEBHOOK_ENGINE: ${{ secrets.WEBHOOK_ENGINE }}
           WEBHOOK_TECH: ${{ secrets.WEBHOOK_TECH }}
-          # Otomatis disediakan GitHub biar limit API Client Tracker / Luau jauh lebih besar
+          WEBHOOK_NEWS: ${{ secrets.WEBHOOK_NEWS }}
           GITHUB_TOKEN: ${{ github.token }}
           FORCE_FIRST_RUN: ${{ github.event.inputs.force_first_run || 'false' }}
         run: node watcher.js
 
-      - name: Commit seen.json jika berubah
+      - name: Commit seen.json & feed.json jika berubah
         run: |
-          if [ -n "$(git status --porcelain seen.json 2>/dev/null)" ]; then
+          if [ -n "$(git status --porcelain seen.json feed.json 2>/dev/null)" ]; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add seen.json
-            git commit -m "chore: update watcher state [skip ci]"
+            git add seen.json feed.json
+            git commit -m "chore: update watcher state & feed [skip ci]"
             git pull --rebase --autostash
             git push
           else
-            echo "Tidak ada perubahan state."
+            echo "Tidak ada perubahan state/feed."
           fi
