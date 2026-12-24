@@ -1,7 +1,7 @@
-// watcher.js - Akio Multi-Feed Watcher v3.0 (Node.js 20+, Zero Dependencies)
-// Features: Big Preview Images (Roblox 420x420, DevForum Post Img, GitHub OG, Article og:image),
-//           Deep Enrichment (Economy Details, Topic Excerpts, Commit Diff Stats, Release Assets),
-//           Anti-Duplicate Jaccard Filter, Multi-Webhook Routing, Rate-Limit Bucket Aware.
+// watcher.js - Akio Roblox Intel Watcher v4.0 (Node.js 20+, Zero Dependencies)
+// 100% Roblox-Only: Katalog, Developer, Map/Experiences, Leak, Engine, News
+// Uses Discord webhook's own name/avatar (no username/avatar_url override)
+// Generates feed.json for GitHub Pages interactive filter dashboard + EN/ID toggle
 
 "use strict";
 
@@ -14,14 +14,16 @@ const FORCE_FIRST_RUN =
   CLI_ARGS.has("--first-run") || process.env.FORCE_FIRST_RUN === "true";
 
 // ============================================================
-// WEBHOOK & ENVIRONMENT
+// WEBHOOK & ENVIRONMENT (Nama & Avatar ikut settingan Discord!)
 // ============================================================
 const WEBHOOKS = {
   default: (process.env.DISCORD_WEBHOOK_URL || "").trim(),
-  marketplace: (process.env.WEBHOOK_MARKETPLACE || "").trim(),
+  katalog: (process.env.WEBHOOK_KATALOG || process.env.WEBHOOK_MARKETPLACE || "").trim(),
+  developer: (process.env.WEBHOOK_DEVELOPER || "").trim(),
+  map: (process.env.WEBHOOK_MAP || "").trim(),
+  leak: (process.env.WEBHOOK_LEAKS || "").trim(),
+  engine: (process.env.WEBHOOK_ENGINE || process.env.WEBHOOK_TECH || "").trim(),
   news: (process.env.WEBHOOK_NEWS || "").trim(),
-  leaks: (process.env.WEBHOOK_LEAKS || "").trim(),
-  tech: (process.env.WEBHOOK_TECH || "").trim(),
 };
 
 if (!DRY_RUN && !WEBHOOKS.default) {
@@ -31,29 +33,51 @@ if (!DRY_RUN && !WEBHOOKS.default) {
 
 const GITHUB_TOKEN = (process.env.GITHUB_TOKEN || "").trim();
 
+function detectDashboardUrl() {
+  if (process.env.DASHBOARD_URL) {
+    return process.env.DASHBOARD_URL.trim().replace(/\/+$/, "") + "/";
+  }
+  const repo = (process.env.GITHUB_REPOSITORY || "AkioHub/Roblox-Update").trim();
+  const [owner, name] = repo.split("/");
+  if (owner && name) {
+    return `https://${owner.toLowerCase()}.github.io/${name}/`;
+  }
+  return "https://akiohub.github.io/Roblox-Update/";
+}
+
 // ============================================================
-// KONFIGURASI UTAMA (v3.0)
+// KONFIGURASI UTAMA (v4.0 - Khusus Roblox)
 // ============================================================
 const CONFIG = {
-  version: "3.0",
+  version: "4.0",
   stateFile: "seen.json",
+  feedFile: "feed.json",
+  dashboardUrl: detectDashboardUrl(),
   userAgent:
-    "Mozilla/5.0 (compatible; AkioMultiFeedWatcher/3.0; +https://github.com/AkioHub/Roblox-Update)",
-  botName: "Akio Intel",
+    "Mozilla/5.0 (compatible; RobloxIntelWatcher/4.0; +https://github.com/AkioHub/Roblox-Update)",
   timeoutMs: 12000,
   enrichTimeoutMs: 7000,
-  // Cron menit yang sama dengan .github/workflows/watch.yml (buat hitung countdown)
   cronMinutes: [17, 47],
 
+  // Aktifkan terjemahan otomatis ke Bahasa Indonesia (Google Translate public endpoint)
+  translate: {
+    enabled: true,
+    targetLang: "id",
+    maxCallsPerRun: 28,
+    delayMs: 140,
+  },
+
+  // Pengaturan Run Pertama (langsung tampil seimbang semua kategori di DC)
   firstRun: {
     sendSnapshotEmbed: true,
-    maxTotalMessages: 12,
-    quotaPerGroup: {
-      marketplace: 3,
-      devforum: 2,
-      clientTracker: 1,
-      luau: 1,
-      rss: 5,
+    maxTotalMessages: 14,
+    quotaPerCategory: {
+      katalog: 3,
+      developer: 3,
+      map: 3,
+      leak: 2,
+      engine: 1,
+      news: 2,
     },
   },
 
@@ -64,15 +88,16 @@ const CONFIG = {
   },
 
   limits: {
-    maxItems: 900,
-    maxPosts: 1600,
-    maxRecentTitles: 320,
+    maxItems: 1000,
+    maxPosts: 1800,
+    maxRecentTitles: 350,
+    maxFeedArchive: 150,
     maxMarketplaceEnrich: 10,
     maxDevForumEnrich: 6,
     maxArticleOgEnrich: 8,
   },
 
-  // Minimalist monochrome dark + aksen fungsional
+  // Monochrome dark + aksen fungsional
   colors: {
     dark: 0x18181b,
     white: 0xf4f4f5,
@@ -81,19 +106,20 @@ const CONFIG = {
     priceDrop: 0x10b981,
     priceUp: 0xf97316,
     leak: 0xf59e0b,
-    update: 0x3b82f6,
-    tech: 0x71717a,
+    developer: 0x3b82f6,
+    map: 0x06b6d4,
+    engine: 0x71717a,
     news: 0xe4e4e7,
     alert: 0xdc2626,
   },
 
+  // Role ping opsional (kosongkan jika tidak mau ping)
   pings: {
     leak: "",
     onSaleTransition: "",
-    critical: "",
   },
 
-  // 1. ROBLOX MARKETPLACE
+  // 1. KATALOG / MARKETPLACE & WATCHLIST ASSET
   roblox: {
     enabled: true,
     catalogFeeds: [
@@ -107,13 +133,29 @@ const CONFIG = {
         label: "Collectibles / Limited",
         url: "https://catalog.roblox.com/v1/search/items/details?Category=2&SortType=3&Limit=10&IncludeNotForSale=true",
       },
+      {
+        key: "catalog-accessories",
+        label: "Accessories / UGC Terbaru",
+        url: "https://catalog.roblox.com/v1/search/items/details?Category=11&SortType=3&Limit=15&IncludeNotForSale=true",
+      },
+      {
+        key: "catalog-free",
+        label: "Item Gratis (0 Robux)",
+        url: "https://catalog.roblox.com/v1/search/items/details?Category=1&MaxPrice=0&SortType=3&Limit=10&IncludeNotForSale=false",
+      },
     ],
-    // Masukkan Asset ID spesifik yang ingin dipantau ketat (contoh: [1028606, 1365767])
+    // Asset ID spesifik untuk diawasi ketat off-sale <-> on-sale / stok (contoh: [1028606, 1365767])
     trackedAssetIds: [],
     onlyNotifyNewIfSpecial: false,
+
+    // Place ID Map / Experience Roblox untuk dipantau update & statistiknya
+    // Contoh: [9872472334, 2753915549]
+    trackedPlaceIds: [],
+    mapPlayerSpikePercent: 50,
+    mapPlayerSpikeMinAbs: 300,
   },
 
-  // 2. ROBLOX DEVFORUM
+  // 2. DEVELOPER (DevForum Resmi)
   devforum: {
     enabled: true,
     feeds: [
@@ -124,8 +166,20 @@ const CONFIG = {
         filterKeywords: false,
       },
       {
+        key: "devforum-announcements",
+        label: "DevForum Announcements",
+        url: "https://devforum.roblox.com/c/updates/announcements/36.json",
+        filterKeywords: false,
+      },
+      {
+        key: "devforum-release-notes",
+        label: "DevForum Release Notes",
+        url: "https://devforum.roblox.com/c/updates/release-notes/62.json",
+        filterKeywords: false,
+      },
+      {
         key: "devforum-latest",
-        label: "DevForum Latest",
+        label: "DevForum Latest (Filtered)",
         url: "https://devforum.roblox.com/latest.json",
         filterKeywords: true,
       },
@@ -148,74 +202,106 @@ const CONFIG = {
       "robux",
       "event",
       "creator",
+      "luau",
     ],
   },
 
-  // 3. GITHUB ENGINE & LUAU TRACKER
+  // 3. GITHUB (Engine Tracker, Creator Docs, Luau)
   github: {
     clientTracker: {
       enabled: true,
+      category: "engine",
       repo: "MaximumADHD/Roblox-Client-Tracker",
       label: "Roblox Client Tracker",
       url: "https://api.github.com/repos/MaximumADHD/Roblox-Client-Tracker/commits?per_page=8",
     },
+    creatorDocs: {
+      enabled: true,
+      category: "developer",
+      repo: "Roblox/creator-docs",
+      label: "Roblox Creator Docs",
+      url: "https://api.github.com/repos/Roblox/creator-docs/commits?per_page=6",
+    },
     luauReleases: {
       enabled: true,
+      category: "developer",
       repo: "luau-lang/luau",
       label: "Luau Releases",
       url: "https://api.github.com/repos/luau-lang/luau/releases?per_page=3",
     },
   },
 
-  // 4. RSS / ATOM FEEDS (Google News + Bing News buat thumbnail & direct link + Custom)
+  // 4. RSS / ATOM FEEDS (100% KHUSUS ROBLOX)
   rssFeeds: [
     {
-      key: "bing-roblox-leak",
-      label: "Roblox Leaks & Updates (Img)",
-      category: "leaks",
+      key: "roblox-blog",
+      label: "Official Roblox Blog",
+      category: "news",
       enabled: true,
-      url: "https://www.bing.com/news/search?q=Roblox+update+OR+leak+OR+limited+OR+event&format=rss",
+      url: "https://blog.roblox.com/feed/",
     },
     {
-      key: "bing-mlbb-update",
-      label: "Mobile Legends Update & Leaks (Img)",
-      category: "leaks",
+      key: "bing-roblox-leak",
+      label: "Roblox Leaks & Limited (Img)",
+      category: "leak",
       enabled: true,
-      url: "https://www.bing.com/news/search?q=%22Mobile+Legends%22+patch+OR+update+OR+leak+OR+skin&format=rss",
+      url: "https://www.bing.com/news/search?q=Roblox+(leak+OR+upcoming+OR+limited+OR+UGC+OR+datamine)&format=rss",
+    },
+    {
+      key: "bing-roblox-map",
+      label: "Roblox Map & Game Updates (Img)",
+      category: "map",
+      enabled: true,
+      url: "https://www.bing.com/news/search?q=Roblox+(game+update+OR+patch+notes+OR+new+update+OR+event+OR+codes)&format=rss",
     },
     {
       key: "gnews-roblox-leak",
       label: "Roblox Leaks & Rumors (EN)",
-      category: "leaks",
+      category: "leak",
       enabled: true,
-      url: "https://news.google.com/rss/search?q=roblox+(leak+OR+leaks+OR+upcoming+OR+event+OR+limited+OR+bocoran)&hl=en-US&gl=US&ceid=US:en",
+      url: "https://news.google.com/rss/search?q=roblox+(leak+OR+leaks+OR+upcoming+OR+limited+OR+%22free+ugc%22+OR+datamine)&hl=en-US&gl=US&ceid=US:en",
+    },
+    {
+      key: "gnews-roblox-map",
+      label: "Roblox Map Updates & Codes (EN)",
+      category: "map",
+      enabled: true,
+      url: "https://news.google.com/rss/search?q=roblox+(%22patch+notes%22+OR+%22new+update%22+OR+event+OR+%22redeem+codes%22+OR+update)&hl=en-US&gl=US&ceid=US:en",
     },
     {
       key: "gnews-roblox-id",
       label: "Berita & Update Roblox (ID)",
       category: "news",
       enabled: true,
-      url: "https://news.google.com/rss/search?q=roblox+(update+OR+event+OR+kode+OR+redeem+OR+item+OR+limited)&hl=id&gl=ID&ceid=ID:id",
+      url: "https://news.google.com/rss/search?q=roblox+(update+OR+event+OR+kode+OR+redeem+OR+item+OR+limited+OR+map)&hl=id&gl=ID&ceid=ID:id",
     },
     {
-      key: "gnews-mlbb-id",
-      label: "Mobile Legends Bocoran & Patch (ID)",
-      category: "leaks",
+      key: "gnews-roblox-dev",
+      label: "Roblox Studio, Creator & Marketplace",
+      category: "developer",
       enabled: true,
-      url: "https://news.google.com/rss/search?q=(%22Mobile+Legends%22+OR+MLBB)+(patch+OR+update+OR+bocoran+OR+leak+OR+event+OR+skin)&hl=id&gl=ID&ceid=ID:id",
+      url: "https://news.google.com/rss/search?q=roblox+(studio+OR+creator+OR+marketplace+OR+robux+OR+developer)&hl=en-US&gl=US&ceid=US:en",
     },
-    // Slot custom (YouTube Channel RSS / Blog / Portal berita): ubah enabled: true
+    // Slot custom (YouTube leaker/dev channel RSS atau blog Roblox favorit)
     {
-      key: "custom-feed-1",
-      label: "Custom Feed",
-      category: "news",
+      key: "custom-roblox-feed",
+      label: "Custom Roblox Feed",
+      category: "leak",
       enabled: false,
       url: "https://www.youtube.com/feeds/videos.xml?channel_id=UC_REPLACE_ME",
     },
   ],
 };
 
-// Mapping ID Tipe Aset Roblox agar info di Discord jelas
+const CATEGORY_META = {
+  katalog: { label: "Katalog", icon: "🛒", color: CONFIG.colors.onSale },
+  developer: { label: "Developer", icon: "👨‍💻", color: CONFIG.colors.developer },
+  map: { label: "Map", icon: "🗺️", color: CONFIG.colors.map },
+  leak: { label: "Leak", icon: "🚨", color: CONFIG.colors.leak },
+  engine: { label: "Engine", icon: "🧪", color: CONFIG.colors.engine },
+  news: { label: "News", icon: "📰", color: CONFIG.colors.news },
+};
+
 const ASSET_TYPE_MAP = {
   2: "T-Shirt",
   8: "Hat",
@@ -285,7 +371,6 @@ function safeImageUrl(raw, baseUrl) {
     }
   }
   if (!/^https?:\/\/\S+$/i.test(s)) return undefined;
-  // Discord embed tidak me-render SVG dan skip piksel pelacak / emoji kecil
   if (/\.svg(\?|$)/i.test(s)) return undefined;
   if (/\/(emoji|letter_avatar|transparent|spacer|pixel)\b/i.test(s)) return undefined;
   return s;
@@ -337,7 +422,6 @@ function unwrapRedirectUrl(rawUrl) {
   const s = decodeEntities(String(rawUrl || "")).trim();
   try {
     const u = new URL(s);
-    // Bing News RSS redirect wrapper -> ambil URL asli artikelnya
     if (u.hostname.endsWith("bing.com") && u.pathname.includes("apiclick")) {
       const target = u.searchParams.get("url");
       if (target && /^https?:\/\//i.test(target)) return target;
@@ -407,6 +491,25 @@ function formatBytes(bytes) {
   return `${bytes} B`;
 }
 
+function formatRobux(val) {
+  if (val === null || val === undefined) return "—";
+  if (val === 0) return "GRATIS (0 R$)";
+  return `${Number(val).toLocaleString("en-US")} R$`;
+}
+
+function formatDelta(oldVal, newVal) {
+  if (typeof oldVal !== "number" || typeof newVal !== "number" || oldVal === 0) return "";
+  const diff = newVal - oldVal;
+  const pct = ((diff / oldVal) * 100).toFixed(1);
+  return diff > 0 ? ` (+${diff} / +${pct}%)` : ` (${diff} / ${pct}%)`;
+}
+
+function validIsoDate(raw) {
+  if (!raw) return new Date().toISOString();
+  const d = new Date(raw);
+  return Number.isNaN(d.getTime()) ? new Date().toISOString() : d.toISOString();
+}
+
 function tokenizeTitle(title) {
   const cleaned = String(title || "")
     .toLowerCase()
@@ -416,32 +519,9 @@ function tokenizeTitle(title) {
     .trim();
 
   const stop = new Set([
-    "the",
-    "and",
-    "for",
-    "with",
-    "that",
-    "from",
-    "this",
-    "your",
-    "new",
-    "how",
-    "are",
-    "will",
-    "have",
-    "dan",
-    "yang",
-    "ini",
-    "itu",
-    "untuk",
-    "dari",
-    "dengan",
-    "pada",
-    "bisa",
-    "akan",
-    "ada",
-    "di",
-    "ke",
+    "the", "and", "for", "with", "that", "from", "this", "your", "new", "how",
+    "are", "will", "have", "dan", "yang", "ini", "itu", "untuk", "dari", "dengan",
+    "pada", "bisa", "akan", "ada", "di", "ke",
   ]);
   return cleaned.split(" ").filter((t) => t.length >= 3 && !stop.has(t));
 }
@@ -473,33 +553,93 @@ function rememberTitle(state, title) {
   state.recentTitles.push({ tokens: tokens.slice(0, 20), t: Date.now() });
 }
 
-function formatRobux(val) {
-  if (val === null || val === undefined) return "—";
-  if (val === 0) return "GRATIS (0 R$)";
-  return `${Number(val).toLocaleString("en-US")} R$`;
+// ============================================================
+// TRANSLATION ENGINE (Auto-translate EN -> ID + 1-Tap Link)
+// ============================================================
+let translateCallsUsed = 0;
+
+function isLikelyIndonesian(text) {
+  const s = ` ${String(text || "").toLowerCase().replace(/[^a-z0-9\s]/g, " ")} `;
+  const markers = [
+    " yang ", " dan ", " ini ", " itu ", " untuk ", " dari ", " dengan ",
+    " pada ", " bisa ", " akan ", " ada ", " terbaru ", " cara ", " gratis ",
+    " kode ", " pemain ", " bocoran ", " fitur ", " harga ", " baru ", " simak ",
+    " daftar ", " rilis ", " tidak ", " sudah ", " karena ", " dalam ",
+  ];
+  let hits = 0;
+  for (const m of markers) if (s.includes(m)) hits++;
+  const words = s.trim().split(/\s+/).length;
+  return hits >= 2 || (words <= 6 && hits >= 1);
 }
 
-function formatDelta(oldVal, newVal) {
-  if (typeof oldVal !== "number" || typeof newVal !== "number" || oldVal === 0) return "";
-  const diff = newVal - oldVal;
-  const pct = ((diff / oldVal) * 100).toFixed(1);
-  return diff > 0 ? ` (+${diff} / +${pct}%)` : ` (${diff} / ${pct}%)`;
+async function translateToId(rawText) {
+  const text = String(rawText || "").replace(/\s+/g, " ").trim();
+  if (!text || text.length < 4) return text;
+  if (!CONFIG.translate.enabled) return text;
+  if (isLikelyIndonesian(text)) return text;
+  if (translateCallsUsed >= CONFIG.translate.maxCallsPerRun) return "";
+
+  translateCallsUsed++;
+  try {
+    const query = truncate(text, 420);
+    const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=${CONFIG.translate.targetLang}&dt=t&q=${encodeURIComponent(query)}`;
+    const res = await fetch(url, {
+      headers: { "User-Agent": CONFIG.userAgent },
+      signal: AbortSignal.timeout(6000),
+    });
+    if (!res.ok) return "";
+    const json = await res.json();
+    if (!Array.isArray(json?.[0])) return "";
+    const translated = json[0].map((chunk) => (Array.isArray(chunk) ? chunk[0] || "" : "")).join("").trim();
+    await sleep(CONFIG.translate.delayMs);
+    if (!translated || translated.toLowerCase() === query.toLowerCase()) return "";
+    return translated;
+  } catch {
+    return "";
+  }
 }
 
-function validIsoDate(raw) {
-  if (!raw) return new Date().toISOString();
-  const d = new Date(raw);
-  return Number.isNaN(d.getTime()) ? new Date().toISOString() : d.toISOString();
+function buildTranslateLink(articleUrl, fallbackText) {
+  try {
+    if (articleUrl) {
+      const u = new URL(articleUrl);
+      // Untuk halaman langsung (bukan wrapper redirect Google News), translate seluruh halaman
+      if (
+        !u.hostname.includes("news.google.com") &&
+        !u.hostname.includes("roblox.com") &&
+        !u.hostname.includes("github.com")
+      ) {
+        return `https://translate.google.com/translate?sl=auto&tl=id&u=${encodeURIComponent(articleUrl)}`;
+      }
+    }
+  } catch {
+    // fallback ke translate teks
+  }
+  const q = truncate(String(fallbackText || "").replace(/\s+/g, " ").trim(), 120);
+  return `https://translate.google.com/?sl=auto&tl=id&text=${encodeURIComponent(q)}`;
+}
+
+function buildFilterActionBar(translateUrl) {
+  const base = CONFIG.dashboardUrl;
+  return [
+    `[🌐 Translate ID](${translateUrl})`,
+    `[⚡ Terbaru](${base})`,
+    `[🛒 Katalog](${base}?cat=katalog)`,
+    `[👨‍💻 Dev](${base}?cat=developer)`,
+    `[🗺️ Map](${base}?cat=map)`,
+    `[🚨 Leak](${base}?cat=leak)`,
+    `[🧪 Engine](${base}?cat=engine)`,
+  ].join(" • ");
 }
 
 // ============================================================
-// STATE MANAGEMENT (seen.json - backwards compatible v1/v2/v3)
+// STATE & FEED ARCHIVE (seen.json + feed.json)
 // ============================================================
 function defaultState() {
   return {
     meta: {
       initialized: false,
-      version: 3,
+      version: 4,
       createdAt: new Date().toISOString(),
       lastRunAt: null,
       runCount: 0,
@@ -507,6 +647,8 @@ function defaultState() {
     },
     health: {},
     items: {},
+    maps: {},
+    placeToUniverse: {},
     posts: [],
     recentTitles: [],
   };
@@ -523,10 +665,12 @@ function loadState() {
         ...defaultState().meta,
         ...(raw.meta || {}),
         initialized: Boolean(raw.meta?.initialized ?? raw.initialized),
-        version: 3,
+        version: 4,
       },
       health: raw.health || {},
       items: raw.items || {},
+      maps: raw.maps || {},
+      placeToUniverse: raw.placeToUniverse || {},
       posts: Array.isArray(raw.posts) ? raw.posts : [],
       recentTitles: Array.isArray(raw.recentTitles) ? raw.recentTitles : [],
     };
@@ -551,6 +695,62 @@ function saveState(state) {
   fs.writeFileSync(CONFIG.stateFile, JSON.stringify(state, null, 2));
 }
 
+function loadExistingFeed() {
+  try {
+    if (!fs.existsSync(CONFIG.feedFile)) return { items: [] };
+    const raw = JSON.parse(fs.readFileSync(CONFIG.feedFile, "utf8"));
+    return { items: Array.isArray(raw?.items) ? raw.items : [] };
+  } catch {
+    return { items: [] };
+  }
+}
+
+function saveFeedArchive(newFeedItems, report, state) {
+  const existing = loadExistingFeed();
+  const byId = new Map();
+
+  for (const item of existing.items) {
+    if (item && item.id) byId.set(item.id, item);
+  }
+  for (const item of newFeedItems) {
+    if (item && item.id) byId.set(item.id, item);
+  }
+
+  const merged = [...byId.values()]
+    .sort((a, b) => new Date(b.timestamp || 0).getTime() - new Date(a.timestamp || 0).getTime())
+    .slice(0, CONFIG.limits.maxFeedArchive);
+
+  const byCategory = { katalog: 0, developer: 0, map: 0, leak: 0, engine: 0, news: 0 };
+  for (const it of merged) {
+    if (byCategory[it.category] !== undefined) byCategory[it.category]++;
+  }
+
+  const out = {
+    version: 4,
+    updatedAt: new Date().toISOString(),
+    nextRunUnix: nextCronUnix(),
+    dashboardUrl: CONFIG.dashboardUrl,
+    runCount: state.meta.runCount,
+    stats: {
+      totalItems: merged.length,
+      sourcesOk: report.sources.filter((s) => s.ok).length,
+      sourcesTotal: report.sources.length,
+      byCategory,
+    },
+    sources: report.sources.map((s) => ({
+      key: s.key,
+      label: s.label,
+      category: s.category,
+      ok: s.ok,
+      count: s.count,
+      error: s.error || null,
+    })),
+    items: merged,
+  };
+
+  fs.writeFileSync(CONFIG.feedFile, JSON.stringify(out, null, 2));
+}
+
 function recordHealth(state, sourceKey, ok, count, detail) {
   const prev = state.health[sourceKey] || { consecutiveFailures: 0, lastOkAt: null };
   state.health[sourceKey] = {
@@ -568,11 +768,7 @@ function recordHealth(state, sourceKey, ok, count, detail) {
 // HTTP ENGINE
 // ============================================================
 async function fetchWithRetry(url, options = {}, retries = 2, timeoutMs = CONFIG.timeoutMs) {
-  const headers = {
-    "User-Agent": CONFIG.userAgent,
-    ...(options.headers || {}),
-  };
-
+  const headers = { "User-Agent": CONFIG.userAgent, ...(options.headers || {}) };
   for (let attempt = 0; attempt <= retries; attempt++) {
     try {
       const res = await fetch(url, {
@@ -612,15 +808,11 @@ async function fetchHtmlHeadSnippet(url, maxBytes = 65536) {
   if (!ctype.includes("text/html") && !ctype.includes("application/xhtml")) {
     return { finalUrl: res.url || url, html: "" };
   }
-
-  let html = "";
   const reader = res.body?.getReader?.();
-  if (!reader) {
-    html = (await res.text()).slice(0, maxBytes);
-    return { finalUrl: res.url || url, html };
-  }
+  if (!reader) return { finalUrl: res.url || url, html: (await res.text()).slice(0, maxBytes) };
 
   const decoder = new TextDecoder("utf-8");
+  let html = "";
   let readBytes = 0;
   try {
     while (readBytes < maxBytes) {
@@ -663,7 +855,6 @@ async function fetchArticleOgMetadata(articleUrl) {
   } catch {
     return null;
   }
-
   try {
     const { finalUrl, html } = await fetchHtmlHeadSnippet(articleUrl);
     if (!html) return null;
@@ -672,18 +863,15 @@ async function fetchArticleOgMetadata(articleUrl) {
       extractMetaContent(html, "og:image:secure_url", "property") ||
       extractMetaContent(html, "twitter:image", "name") ||
       extractMetaContent(html, "twitter:image:src", "name");
-
     const description =
       extractMetaContent(html, "og:description", "property") ||
       extractMetaContent(html, "description", "name") ||
       extractMetaContent(html, "twitter:description", "name");
-
     const siteName = extractMetaContent(html, "og:site_name", "property");
-
     return {
       finalUrl,
       image: safeImageUrl(rawImage, finalUrl),
-      description: truncate(stripHtml(description), 420),
+      description: truncate(stripHtml(description), 400),
       siteName: truncate(stripHtml(siteName), 60),
     };
   } catch {
@@ -692,16 +880,16 @@ async function fetchArticleOgMetadata(articleUrl) {
 }
 
 // ============================================================
-// DISCORD QUEUE & SANITIZER
+// DISCORD WEBHOOK SENDER (TANPA override username / avatar_url!)
 // ============================================================
-function resolveWebhook(route) {
-  return WEBHOOKS[route] || WEBHOOKS.default;
+function resolveWebhook(category) {
+  return WEBHOOKS[category] || WEBHOOKS.default;
 }
 
 function sanitizeEmbed(embed) {
   const out = { ...embed };
-  if (out.title) out.title = truncate(out.title, 250);
-  if (out.description) out.description = truncate(out.description, 1600);
+  if (out.title) out.title = truncate(out.title, 245);
+  if (out.description) out.description = truncate(out.description, 1750);
   else delete out.description;
 
   const validUrl = safeUrl(out.url);
@@ -740,23 +928,26 @@ function sanitizeEmbed(embed) {
       .filter((f) => f && f.name && f.value !== undefined && f.value !== null && String(f.value).trim() !== "")
       .slice(0, 12)
       .map((f) => ({
-        name: truncate(f.name, 250),
-        value: truncate(String(f.value), 1000),
+        name: truncate(f.name, 245),
+        value: truncate(String(f.value), 980),
         inline: Boolean(f.inline),
       }));
   }
 
-  if (out.footer?.text) {
-    out.footer = { text: truncate(out.footer.text, 500) };
-  }
+  if (out.footer?.text) out.footer = { text: truncate(out.footer.text, 480) };
   return out;
 }
 
 async function sendDiscordWebhook(webhookUrl, payload) {
+  // Pastikan nama & avatar webhook selalu bawaan Discord
+  const cleanPayload = { ...payload };
+  delete cleanPayload.username;
+  delete cleanPayload.avatar_url;
+
   if (DRY_RUN) {
-    const e = payload.embeds?.[0];
+    const e = cleanPayload.embeds?.[0];
     console.log(
-      `[DRY-RUN] ${e?.title || payload.content} | img=${Boolean(e?.image?.url)} | fields=${e?.fields?.length || 0}`
+      `[DRY-RUN] ${e?.title || cleanPayload.content} | img=${Boolean(e?.image?.url)} | fields=${e?.fields?.length || 0}`
     );
     return true;
   }
@@ -765,7 +956,7 @@ async function sendDiscordWebhook(webhookUrl, payload) {
     const res = await fetch(webhookUrl, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload),
+      body: JSON.stringify(cleanPayload),
       signal: AbortSignal.timeout(CONFIG.timeoutMs),
     });
 
@@ -795,7 +986,7 @@ async function sendDiscordWebhook(webhookUrl, payload) {
 }
 
 // ============================================================
-// XML / RSS / ATOM PARSER (Google News, Bing News, YouTube, Blogs)
+// XML / RSS / ATOM PARSER
 // ============================================================
 function extractTag(block, tagName) {
   const escaped = tagName.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -818,9 +1009,7 @@ function extractAtomLink(block) {
     const hrefMatch = tag.match(/\bhref\s*=\s*["']([^"']+)["']/i);
     if (!hrefMatch) continue;
     const href = decodeEntities(hrefMatch[1]);
-    if (/\brel\s*=\s*["']alternate["']/i.test(tag) || !/\brel=/i.test(tag)) {
-      return href;
-    }
+    if (/\brel\s*=\s*["']alternate["']/i.test(tag) || !/\brel=/i.test(tag)) return href;
     if (!fallback) fallback = href;
   }
   return fallback || stripHtml(extractTag(block, "link"));
@@ -837,7 +1026,6 @@ function parseFeedXml(xml) {
   while ((match = blockRe.exec(xml)) !== null) {
     const block = match[1];
     const title = stripHtml(extractTag(block, "title"));
-
     let link = isAtom ? extractAtomLink(block) : stripHtml(extractTag(block, "link"));
     if (!link) {
       const guid = stripHtml(extractTag(block, "guid"));
@@ -852,9 +1040,7 @@ function parseFeedXml(xml) {
       title;
 
     const rawSummary = isAtom
-      ? extractTag(block, "summary") ||
-        extractTag(block, "content") ||
-        extractTag(block, "media:description")
+      ? extractTag(block, "summary") || extractTag(block, "content") || extractTag(block, "media:description")
       : extractTag(block, "description") || extractTag(block, "content:encoded");
 
     const summary = stripHtml(rawSummary);
@@ -863,7 +1049,6 @@ function parseFeedXml(xml) {
       stripHtml(extractTag(block, "published")) ||
       stripHtml(extractTag(block, "updated")) ||
       "";
-
     const sourceName =
       stripHtml(extractTag(block, "source")) ||
       stripHtml(extractTag(block, "News:Source")) ||
@@ -872,25 +1057,29 @@ function parseFeedXml(xml) {
       "";
     const sourceUrl = safeUrl(extractAttr(block, "source", "url"));
 
-    // Ambil gambar dari RSS / Bing News:Image / YouTube media:thumbnail / <img> tag
     let rawImage =
       stripHtml(extractTag(block, "News:Image")) ||
       extractAttr(block, "media:thumbnail", "url") ||
       extractAttr(block, "media:content", "url") ||
-      extractAttr(block, "enclosure", "url") ||
       "";
+
+    if (!rawImage) {
+      const encUrl = extractAttr(block, "enclosure", "url");
+      const encType = extractAttr(block, "enclosure", "type");
+      if (encUrl && (/^image\//i.test(encType) || /\.(jpg|jpeg|png|webp|gif)(\?|$)/i.test(encUrl))) {
+        rawImage = encUrl;
+      }
+    }
     if (!rawImage && rawSummary) {
       const imgMatch = decodeEntities(rawSummary).match(/<img[^>]+src=["'](https?:\/\/[^"']+)["']/i);
       if (imgMatch) rawImage = imgMatch[1];
     }
 
     if (title) {
-      // Buang suffix " - Nama Media" ganda di Google News jika sama dengan sourceName
       let cleanTitle = title;
       if (sourceName && cleanTitle.endsWith(` - ${sourceName}`)) {
         cleanTitle = cleanTitle.slice(0, -(` - ${sourceName}`).length).trim();
       }
-
       entries.push({
         id: sha1(normalizeUrlForHash(rawId)),
         title: truncate(cleanTitle, 220),
@@ -907,58 +1096,80 @@ function parseFeedXml(xml) {
 }
 
 // ============================================================
-// CLASSIFIER
+// KLASIFIKASI ROBLOX
 // ============================================================
-function classifyText(text, fallbackCategory = "news") {
+function classifyRobloxText(text, fallbackCategory = "news") {
   const s = String(text || "").toLowerCase();
   if (/\b(leak|leaks|leaked|bocoran|datamine|rumor|sneak peek|unreleased|api dump)\b/.test(s)) {
     return {
+      category: "leak",
       tag: "LEAK / BOCORAN",
       icon: "🚨",
-      route: "leaks",
       color: CONFIG.colors.leak,
       priority: 3,
       ping: CONFIG.pings.leak,
     };
   }
-  if (/\b(limited|collectible|off[\s-]?sale|on[\s-]?sale|free ugc|ugc drop|catalog|price drop)\b/.test(s)) {
+  if (/\b(limited|collectible|off[\s-]?sale|on[\s-]?sale|free ugc|ugc drop|catalog|price drop|marketplace)\b/.test(s)) {
     return {
-      tag: "MARKETPLACE",
+      category: "katalog",
+      tag: "KATALOG",
       icon: "🛒",
-      route: "marketplace",
       color: CONFIG.colors.onSale,
       priority: 3,
       ping: "",
     };
   }
-  if (/\b(patch notes|patch|update|release|revamp|changelog|beta|hotfix|buff|nerf|new hero)\b/.test(s)) {
+  if (/\b(fflag|deploy|client tracker|bytecode|engine dump)\b/.test(s)) {
     return {
-      tag: "UPDATE / PATCH",
-      icon: "🔄",
-      route: "news",
-      color: CONFIG.colors.update,
+      category: "engine",
+      tag: "ENGINE",
+      icon: "🧪",
+      color: CONFIG.colors.engine,
       priority: 2,
       ping: "",
     };
   }
-  const map = {
-    leaks: { tag: "INTEL / LEAK", icon: "🕵️", route: "leaks", color: CONFIG.colors.leak, priority: 2 },
-    marketplace: { tag: "MARKETPLACE", icon: "🛒", route: "marketplace", color: CONFIG.colors.white, priority: 2 },
-    tech: { tag: "ENGINE / TECH", icon: "🧪", route: "tech", color: CONFIG.colors.tech, priority: 1 },
-    news: { tag: "NEWS", icon: "📡", route: "news", color: CONFIG.colors.news, priority: 1 },
+  if (/\b(studio|luau|creator hub|developer|devforum|api|plugin|open cloud)\b/.test(s)) {
+    return {
+      category: "developer",
+      tag: "DEVELOPER",
+      icon: "👨‍💻",
+      color: CONFIG.colors.developer,
+      priority: 2,
+      ping: "",
+    };
+  }
+  if (/\b(patch notes|new update|game update|event|redeem code|codes|kode|map update|season|boss|revamp)\b/.test(s)) {
+    return {
+      category: fallbackCategory === "developer" ? "developer" : "map",
+      tag: fallbackCategory === "developer" ? "DEVELOPER" : "MAP / EVENT",
+      icon: fallbackCategory === "developer" ? "👨‍💻" : "🗺️",
+      color: fallbackCategory === "developer" ? CONFIG.colors.developer : CONFIG.colors.map,
+      priority: 2,
+      ping: "",
+    };
+  }
+
+  const meta = CATEGORY_META[fallbackCategory] || CATEGORY_META.news;
+  return {
+    category: fallbackCategory,
+    tag: meta.label.toUpperCase(),
+    icon: meta.icon,
+    color: meta.color,
+    priority: 1,
+    ping: "",
   };
-  return { ...(map[fallbackCategory] || map.news), ping: "" };
 }
 
 // ============================================================
-// MODUL 1: ROBLOX MARKETPLACE & WATCHLIST
+// MODUL 1: KATALOG & WATCHLIST ASSET
 // ============================================================
 function creatorProfileUrl(item) {
   if (!item.creatorTargetId) return undefined;
-  if (item.creatorType === "Group") {
-    return `https://www.roblox.com/groups/${item.creatorTargetId}`;
-  }
-  return `https://www.roblox.com/users/${item.creatorTargetId}/profile`;
+  return item.creatorType === "Group"
+    ? `https://www.roblox.com/groups/${item.creatorTargetId}`
+    : `https://www.roblox.com/users/${item.creatorTargetId}/profile`;
 }
 
 async function collectMarketplace(state, isFirstRun, report) {
@@ -976,10 +1187,10 @@ async function collectMarketplace(state, isFirstRun, report) {
         rawItems.set(`${type}:${item.id}`, { ...item, itemType: type, _sourceLabel: feed.label });
       }
       const h = recordHealth(state, feed.key, true, data.length, "OK");
-      report.sources.push({ key: feed.key, label: feed.label, ok: true, count: data.length, health: h });
+      report.sources.push({ key: feed.key, label: feed.label, category: "katalog", ok: true, count: data.length, health: h });
     } catch (err) {
       const h = recordHealth(state, feed.key, false, 0, err.message);
-      report.sources.push({ key: feed.key, label: feed.label, ok: false, count: 0, error: err.message, health: h });
+      report.sources.push({ key: feed.key, label: feed.label, category: "katalog", ok: false, count: 0, error: err.message, health: h });
     }
   }
 
@@ -987,8 +1198,9 @@ async function collectMarketplace(state, isFirstRun, report) {
     let okCount = 0;
     for (const id of CONFIG.roblox.trackedAssetIds) {
       try {
-        const url = `https://economy.roblox.com/v2/assets/${id}/details`;
-        const res = await fetchWithRetry(url, { headers: { Accept: "application/json" } });
+        const res = await fetchWithRetry(`https://economy.roblox.com/v2/assets/${id}/details`, {
+          headers: { Accept: "application/json" },
+        });
         if (!res.ok) continue;
         const d = await res.json();
         okCount++;
@@ -1017,10 +1229,10 @@ async function collectMarketplace(state, isFirstRun, report) {
       } catch {
         // skip
       }
-      await sleep(250);
+      await sleep(220);
     }
     const h = recordHealth(state, "tracked-assets", okCount > 0, okCount, okCount > 0 ? "OK" : "No response");
-    report.sources.push({ key: "tracked-assets", label: "Watchlist Assets", ok: okCount > 0, count: okCount, health: h });
+    report.sources.push({ key: "tracked-assets", label: "Watchlist Assets", category: "katalog", ok: okCount > 0, count: okCount, health: h });
   }
 
   const allItems = [...rawItems.values()];
@@ -1069,17 +1281,24 @@ async function collectMarketplace(state, isFirstRun, report) {
       if (!isFirstRun && CONFIG.roblox.onlyNotifyNewIfSpecial && !isSpecial) continue;
 
       events.push({
-        group: "marketplace",
-        route: "marketplace",
+        id: `kat:${key}:new:${isFirstRun ? "init" : sha1(now)}`,
+        category: "katalog",
+        tag: isSpecial ? (price === 0 ? "FREE / UGC" : "LIMITED") : "KATALOG",
+        icon: isSpecial ? "✨" : "🛒",
         priority: isSpecial ? 3 : 2,
         itemKey: key,
+        sourceLabel: item._sourceLabel,
+        titleRaw: item.name,
+        summaryRaw: item.description || `${status} • ${formatRobux(price)} • Creator: ${snapshot.creator}`,
+        url,
+        timestamp: new Date().toISOString(),
         ping: "",
         _enrich: { type: "marketplace", item, prev: null, isFirstRun, isUpdate: false, url },
         embed: {
-          title: `${isSpecial ? "✨" : "🛒"} ${isFirstRun ? "[Snapshot]" : "Item Baru:"} ${item.name}`,
+          title: `${isSpecial ? "✨" : "🛒"} ${isFirstRun ? "[Katalog]" : "Item Baru:"} ${item.name}`,
           url,
           color: isSpecial ? CONFIG.colors.onSale : isForSale ? CONFIG.colors.white : CONFIG.colors.offSale,
-          footer: { text: `Akio Intel v${CONFIG.version} • ${item._sourceLabel} • ID ${item.id}` },
+          footer: { text: `Roblox Katalog • ${item._sourceLabel} • ID ${item.id}` },
           timestamp: new Date().toISOString(),
         },
       });
@@ -1097,7 +1316,7 @@ async function collectMarketplace(state, isFirstRun, report) {
     if (!statusChanged && !priceChanged && !limitedChanged && !stockChanged) continue;
 
     let headline = "UPDATE ITEM";
-    let color = CONFIG.colors.update;
+    let color = CONFIG.colors.developer;
     let ping = "";
     if (statusChanged && status === "On Sale") {
       headline = "ON SALE SEKARANG";
@@ -1118,10 +1337,17 @@ async function collectMarketplace(state, isFirstRun, report) {
     }
 
     events.push({
-      group: "marketplace",
-      route: "marketplace",
-      priority: statusChanged || limitedChanged ? 3 : 2,
+      id: `kat:${key}:upd:${sha1(`${status}|${price}|${remaining}`)}`,
+      category: "katalog",
+      tag: headline,
+      icon: "🔔",
+      priority: statusChanged || limitedChanged ? 3.5 : 2.5,
       itemKey: key,
+      sourceLabel: item._sourceLabel,
+      titleRaw: `${headline}: ${item.name}`,
+      summaryRaw: `${prev.status} → ${status} • ${formatRobux(prev.price)} → ${formatRobux(price)}`,
+      url,
+      timestamp: new Date().toISOString(),
       ping,
       _enrich: {
         type: "marketplace",
@@ -1139,7 +1365,7 @@ async function collectMarketplace(state, isFirstRun, report) {
         title: `🔔 ${headline}: ${item.name}`,
         url,
         color,
-        footer: { text: `Akio Intel v${CONFIG.version} • Status Tracker • ID ${item.id}` },
+        footer: { text: `Roblox Katalog Tracker • ID ${item.id}` },
         timestamp: new Date().toISOString(),
       },
     });
@@ -1150,7 +1376,159 @@ async function collectMarketplace(state, isFirstRun, report) {
 }
 
 // ============================================================
-// MODUL 2: ROBLOX DEVFORUM
+// MODUL 2: TRACKED ROBLOX MAPS / EXPERIENCES
+// ============================================================
+async function collectTrackedMaps(state, isFirstRun, report) {
+  const placeIds = CONFIG.roblox.trackedPlaceIds || [];
+  if (placeIds.length === 0) return [];
+
+  const universeIds = [];
+  for (const pid of placeIds) {
+    const key = String(pid);
+    if (state.placeToUniverse[key]) {
+      universeIds.push(state.placeToUniverse[key]);
+      continue;
+    }
+    try {
+      const res = await fetchWithRetry(`https://apis.roblox.com/universes/v1/places/${pid}/universe`);
+      if (!res.ok) continue;
+      const d = await res.json();
+      if (d?.universeId) {
+        state.placeToUniverse[key] = d.universeId;
+        universeIds.push(d.universeId);
+        report.stateChanged = true;
+      }
+    } catch {
+      // skip
+    }
+  }
+
+  if (universeIds.length === 0) {
+    const h = recordHealth(state, "tracked-maps", false, 0, "Universe ID tidak ketemu");
+    report.sources.push({ key: "tracked-maps", label: "Tracked Roblox Maps", category: "map", ok: false, count: 0, error: "Gagal resolve PlaceId", health: h });
+    return [];
+  }
+
+  try {
+    const res = await fetchWithRetry(
+      `https://games.roblox.com/v1/games?universeIds=${[...new Set(universeIds)].slice(0, 50).join(",")}`
+    );
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const json = await res.json();
+    const games = json?.data || [];
+
+    const h = recordHealth(state, "tracked-maps", true, games.length, "OK");
+    report.sources.push({ key: "tracked-maps", label: "Tracked Roblox Maps", category: "map", ok: true, count: games.length, health: h });
+
+    // Ambil icon & banner 768x432
+    const uIds = games.map((g) => g.id).join(",");
+    const thumbMap = new Map();
+    const iconMap = new Map();
+    await Promise.allSettled([
+      fetchWithRetry(`https://thumbnails.roblox.com/v1/games/multiget/thumbnails?universeIds=${uIds}&size=768x432&format=Png&countPerUniverse=1`)
+        .then((r) => (r.ok ? r.json() : null))
+        .then((j) => {
+          for (const d of j?.data || []) {
+            const img = d?.thumbnails?.[0]?.imageUrl;
+            if (d.universeId && img) thumbMap.set(d.universeId, img);
+          }
+        }),
+      fetchWithRetry(`https://thumbnails.roblox.com/v1/games/icons?universeIds=${uIds}&size=256x256&format=Png&isCircular=false`)
+        .then((r) => (r.ok ? r.json() : null))
+        .then((j) => {
+          for (const d of j?.data || []) {
+            if (d.targetId && d.imageUrl) iconMap.set(d.targetId, d.imageUrl);
+          }
+        }),
+    ]);
+
+    const events = [];
+    for (const g of games) {
+      const gKey = String(g.id);
+      const url = `https://www.roblox.com/games/${g.rootPlaceId}`;
+      const prev = state.maps[gKey];
+      const descHash = sha1(g.description || "");
+      const snapshot = {
+        name: g.name,
+        updated: g.updated,
+        descHash,
+        playing: g.playing || 0,
+        maxPlayers: g.maxPlayers || 0,
+        visits: g.visits || 0,
+        favoritedCount: g.favoritedCount || 0,
+      };
+
+      const isSpike =
+        prev &&
+        snapshot.playing - prev.playing >= CONFIG.roblox.mapPlayerSpikeMinAbs &&
+        prev.playing > 0 &&
+        ((snapshot.playing - prev.playing) / prev.playing) * 100 >= CONFIG.roblox.mapPlayerSpikePercent;
+
+      const updatedChanged = prev && prev.updated !== g.updated;
+      const nameChanged = prev && prev.name !== g.name;
+      const descChanged = prev && prev.descHash !== descHash;
+
+      state.maps[gKey] = snapshot;
+      report.stateChanged = true;
+
+      if (prev && !updatedChanged && !nameChanged && !descChanged && !isSpike) continue;
+
+      let headline = isFirstRun || !prev ? "TRACKING MAP" : "UPDATE MAP";
+      if (nameChanged) headline = "JUDUL MAP BERUBAH";
+      else if (updatedChanged) headline = "MAP BARU SAJA DI-UPDATE";
+      else if (isSpike) headline = "PEMAIN NAIK DRASTIS";
+      else if (descChanged) headline = "DESKRIPSI MAP BERUBAH";
+
+      const image = thumbMap.get(g.id) || iconMap.get(g.id);
+      const authorIcon = iconMap.get(g.id) || faviconForUrl("https://www.roblox.com");
+      const desc = truncate(stripHtml(g.description || ""), 360);
+
+      events.push({
+        id: `map:${g.id}:${sha1(`${g.updated}|${g.name}|${descHash}|${isSpike}`)}`,
+        category: "map",
+        tag: headline,
+        icon: "🗺️",
+        priority: updatedChanged || nameChanged ? 3.5 : 2,
+        sourceLabel: "Tracked Roblox Map",
+        titleRaw: `${headline}: ${g.name}`,
+        summaryRaw: desc || `Aktif: ${(g.playing || 0).toLocaleString("en-US")} pemain • Kunjungan: ${(g.visits || 0).toLocaleString("en-US")}`,
+        url,
+        image,
+        timestamp: validIsoDate(g.updated),
+        ping: "",
+        embed: {
+          title: `🗺️ ${headline}: ${g.name}`,
+          url,
+          color: CONFIG.colors.map,
+          author: {
+            name: `${g.creator?.name || "Creator"}${g.creator?.hasVerifiedBadge ? " ✓" : ""} • ${g.genre || "Roblox Map"}`,
+            url,
+            icon_url: authorIcon,
+          },
+          description: desc || undefined,
+          image: image ? { url: image } : undefined,
+          fields: [
+            { name: "Pemain Aktif", value: `🟢 ${(g.playing || 0).toLocaleString("en-US")}`, inline: true },
+            { name: "Total Visits", value: `👁 ${(g.visits || 0).toLocaleString("en-US")}`, inline: true },
+            { name: "Favorit", value: `⭐ ${(g.favoritedCount || 0).toLocaleString("en-US")}`, inline: true },
+            { name: "Max Server", value: `${g.maxPlayers || "?"} pemain`, inline: true },
+            { name: "Update Map", value: toDiscordTimestamp(g.updated, "R"), inline: true },
+          ],
+          footer: { text: `Roblox Map Tracker • Place ID ${g.rootPlaceId}` },
+          timestamp: validIsoDate(g.updated),
+        },
+      });
+    }
+    return events;
+  } catch (err) {
+    const h = recordHealth(state, "tracked-maps", false, 0, err.message);
+    report.sources.push({ key: "tracked-maps", label: "Tracked Roblox Maps", category: "map", ok: false, count: 0, error: err.message, health: h });
+    return [];
+  }
+}
+
+// ============================================================
+// MODUL 3: DEVELOPER (DEVFORUM)
 // ============================================================
 async function collectDevForum(state, isFirstRun, report) {
   if (!CONFIG.devforum.enabled) return [];
@@ -1165,9 +1543,9 @@ async function collectDevForum(state, isFirstRun, report) {
       const topics = json?.topic_list?.topics || [];
 
       const h = recordHealth(state, feed.key, true, topics.length, "OK");
-      report.sources.push({ key: feed.key, label: feed.label, ok: true, count: topics.length, health: h });
+      report.sources.push({ key: feed.key, label: feed.label, category: "developer", ok: true, count: topics.length, health: h });
 
-      for (const t of topics.slice(0, 15)) {
+      for (const t of topics.slice(0, 14)) {
         const postHash = `df:${t.id}`;
         if (seenSet.has(postHash)) continue;
         seenSet.add(postHash);
@@ -1185,17 +1563,26 @@ async function collectDevForum(state, isFirstRun, report) {
         if (!isFirstRun && isDuplicateTitle(state, title)) continue;
         rememberTitle(state, title);
 
-        const cls = classifyText(title, "news");
+        const cls = classifyRobloxText(title, "developer");
         const url = `https://devforum.roblox.com/t/${t.slug}/${t.id}`;
+        const img = safeImageUrl(t.image_url, "https://devforum.roblox.com");
 
         events.push({
-          group: "devforum",
-          route: cls.route,
+          id: postHash,
+          category: cls.category === "leak" ? "leak" : cls.category === "katalog" ? "katalog" : "developer",
+          tag: cls.tag,
+          icon: cls.icon,
           priority: cls.priority,
+          sourceLabel: feed.label,
+          titleRaw: title,
+          summaryRaw: `${t.views ?? 0} views • ${t.reply_count ?? 0} replies • ${t.like_count ?? 0} likes`,
+          url,
+          image: img,
+          timestamp: validIsoDate(t.created_at),
           ping: cls.ping,
           _enrich: { type: "devforum", topic: t, feedLabel: feed.label, url },
           embed: {
-            title: `${cls.icon} ${cls.tag}: ${title}`,
+            title: `${cls.icon} [${cls.tag}] ${title}`,
             url,
             color: cls.color,
             author: {
@@ -1203,36 +1590,26 @@ async function collectDevForum(state, isFirstRun, report) {
               url: "https://devforum.roblox.com",
               icon_url: faviconForUrl("https://devforum.roblox.com"),
             },
-            image: safeImageUrl(t.image_url, "https://devforum.roblox.com")
-              ? { url: safeImageUrl(t.image_url, "https://devforum.roblox.com") }
-              : undefined,
+            image: img ? { url: img } : undefined,
             fields: [
-              {
-                name: "Engagement",
-                value: `👁 ${t.views ?? 0} • 💬 ${t.reply_count ?? 0} • ❤️ ${t.like_count ?? 0}`,
-                inline: true,
-              },
-              {
-                name: "Waktu Posting",
-                value: toDiscordTimestamp(t.created_at, "R"),
-                inline: true,
-              },
+              { name: "Engagement", value: `👁 ${t.views ?? 0} • 💬 ${t.reply_count ?? 0} • ❤️ ${t.like_count ?? 0}`, inline: true },
+              { name: "Posting", value: toDiscordTimestamp(t.created_at, "R"), inline: true },
             ],
-            footer: { text: `Akio Intel v${CONFIG.version} • Roblox DevForum • ID ${t.id}` },
+            footer: { text: `Roblox DevForum • ID ${t.id}` },
             timestamp: validIsoDate(t.created_at),
           },
         });
       }
     } catch (err) {
       const h = recordHealth(state, feed.key, false, 0, err.message);
-      report.sources.push({ key: feed.key, label: feed.label, ok: false, count: 0, error: err.message, health: h });
+      report.sources.push({ key: feed.key, label: feed.label, category: "developer", ok: false, count: 0, error: err.message, health: h });
     }
   }
   return events;
 }
 
 // ============================================================
-// MODUL 3: GITHUB ENGINE & LUAU TRACKER
+// MODUL 4: GITHUB (CLIENT TRACKER, CREATOR DOCS, LUAU)
 // ============================================================
 function githubHeaders() {
   const h = { Accept: "application/vnd.github+json" };
@@ -1244,18 +1621,22 @@ async function collectGitHub(state, isFirstRun, report) {
   const seenSet = new Set(state.posts);
   const events = [];
 
-  if (CONFIG.github.clientTracker.enabled) {
-    const cfg = CONFIG.github.clientTracker;
+  for (const [key, cfg] of [
+    ["client-tracker", CONFIG.github.clientTracker],
+    ["creator-docs", CONFIG.github.creatorDocs],
+  ]) {
+    if (!cfg.enabled) continue;
     try {
       const res = await fetchWithRetry(cfg.url, { headers: githubHeaders() });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const commits = await res.json();
-      if (!Array.isArray(commits)) throw new Error("Format respons tidak valid");
-      const h = recordHealth(state, "client-tracker", true, commits.length, "OK");
-      report.sources.push({ key: "client-tracker", label: cfg.label, ok: true, count: commits.length, health: h });
+      if (!Array.isArray(commits)) throw new Error("Respons tidak valid");
+
+      const h = recordHealth(state, key, true, commits.length, "OK");
+      report.sources.push({ key, label: cfg.label, category: cfg.category, ok: true, count: commits.length, health: h });
 
       for (const c of commits.slice(0, 6)) {
-        const hash = `ghct:${c.sha.slice(0, 12)}`;
+        const hash = `gh:${key}:${c.sha.slice(0, 12)}`;
         if (seenSet.has(hash)) continue;
         seenSet.add(hash);
         state.posts.push(hash);
@@ -1263,36 +1644,44 @@ async function collectGitHub(state, isFirstRun, report) {
 
         const firstLine = String(c.commit?.message || "").split("\n")[0];
         const ogImage = `https://opengraph.githubassets.com/1/${cfg.repo}/commit/${c.sha}`;
+        const catMeta = CATEGORY_META[cfg.category];
 
         events.push({
-          group: "clientTracker",
-          route: "tech",
-          priority: /version|api|flag|fflag/i.test(firstLine) ? 2 : 1,
+          id: hash,
+          category: cfg.category,
+          tag: cfg.category === "engine" ? "ENGINE" : "CREATOR DOCS",
+          icon: catMeta.icon,
+          priority: /version|api|flag|fflag|roblox|release/i.test(firstLine) ? 2.5 : 1.5,
+          sourceLabel: cfg.label,
+          titleRaw: firstLine,
+          summaryRaw: truncate(c.commit?.message || "", 320),
+          url: c.html_url,
+          image: ogImage,
+          timestamp: validIsoDate(c.commit?.author?.date),
           ping: "",
-          _enrich: { type: "gh-commit", repo: cfg.repo, sha: c.sha, commit: c },
+          _enrich: { type: "gh-commit", repo: cfg.repo, sha: c.sha },
           embed: {
-            title: `🧪 Engine / Deploy: ${truncate(firstLine, 180)}`,
+            title: `${catMeta.icon} [${cfg.label}] ${truncate(firstLine, 175)}`,
             url: c.html_url,
-            color: CONFIG.colors.tech,
+            color: catMeta.color,
             author: {
-              name: `${c.commit?.author?.name || "Tracker"} • ${cfg.repo}`,
+              name: `${c.commit?.author?.name || "GitHub"} • ${cfg.repo}`,
               url: `https://github.com/${cfg.repo}`,
               icon_url: c.author?.avatar_url || faviconForUrl("https://github.com"),
             },
-            description: truncate(c.commit?.message || "", 360),
             image: { url: ogImage },
             fields: [
               { name: "Commit", value: `[\`${c.sha.slice(0, 7)}\`](${c.html_url})`, inline: true },
               { name: "Waktu", value: toDiscordTimestamp(c.commit?.author?.date, "R"), inline: true },
             ],
-            footer: { text: `Akio Intel v${CONFIG.version} • GitHub Client Tracker` },
+            footer: { text: `${cfg.repo} • GitHub Commits` },
             timestamp: validIsoDate(c.commit?.author?.date),
           },
         });
       }
     } catch (err) {
-      const h = recordHealth(state, "client-tracker", false, 0, err.message);
-      report.sources.push({ key: "client-tracker", label: cfg.label, ok: false, count: 0, error: err.message, health: h });
+      const h = recordHealth(state, key, false, 0, err.message);
+      report.sources.push({ key, label: cfg.label, category: cfg.category, ok: false, count: 0, error: err.message, health: h });
     }
   }
 
@@ -1302,9 +1691,10 @@ async function collectGitHub(state, isFirstRun, report) {
       const res = await fetchWithRetry(cfg.url, { headers: githubHeaders() });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const releases = await res.json();
-      if (!Array.isArray(releases)) throw new Error("Format respons tidak valid");
+      if (!Array.isArray(releases)) throw new Error("Respons tidak valid");
+
       const h = recordHealth(state, "luau-releases", true, releases.length, "OK");
-      report.sources.push({ key: "luau-releases", label: cfg.label, ok: true, count: releases.length, health: h });
+      report.sources.push({ key: "luau-releases", label: cfg.label, category: "developer", ok: true, count: releases.length, health: h });
 
       for (const rel of releases.slice(0, 3)) {
         const hash = `ghluau:${rel.id}`;
@@ -1319,49 +1709,55 @@ async function collectGitHub(state, isFirstRun, report) {
           .replace(/^#+\s*/gm, "**")
           .replace(/\*\*(.+)$/gm, "**$1**")
           .trim();
-
         const assetsList = (rel.assets || [])
           .slice(0, 4)
           .map((a) => `• [${a.name}](${a.browser_download_url}) (${formatBytes(a.size)})`)
           .join("\n");
 
         events.push({
-          group: "luau",
-          route: "tech",
-          priority: 2,
+          id: hash,
+          category: "developer",
+          tag: "LUAU",
+          icon: "⚡",
+          priority: 2.2,
+          sourceLabel: cfg.label,
+          titleRaw: `Luau Release ${rel.name || rel.tag_name}`,
+          summaryRaw: truncate(stripHtml(cleanBody), 450),
+          url: rel.html_url,
+          image: ogImage,
+          timestamp: validIsoDate(rel.published_at),
           ping: "",
           embed: {
-            title: `⚡ Luau Release: ${rel.name || rel.tag_name}`,
+            title: `⚡ [LUAU] Release ${rel.name || rel.tag_name}`,
             url: rel.html_url,
-            color: CONFIG.colors.update,
+            color: CONFIG.colors.developer,
             author: {
               name: `${rel.author?.login || "luau-lang"} • ${cfg.repo}`,
               url: `https://github.com/${cfg.repo}/releases`,
               icon_url: rel.author?.avatar_url || faviconForUrl("https://github.com"),
             },
-            description: truncate(cleanBody, 750),
             image: { url: ogImage },
             fields: [
-              { name: "Versi / Tag", value: `\`${rel.tag_name}\``, inline: true },
+              { name: "Versi", value: `\`${rel.tag_name}\``, inline: true },
               { name: "Tipe", value: rel.prerelease ? "Pre-release" : "Stabil", inline: true },
-              { name: "Dirilis", value: toDiscordTimestamp(rel.published_at, "R"), inline: true },
+              { name: "Rilis", value: toDiscordTimestamp(rel.published_at, "R"), inline: true },
               ...(assetsList ? [{ name: "Download Assets", value: assetsList, inline: false }] : []),
             ],
-            footer: { text: `Akio Intel v${CONFIG.version} • GitHub Releases` },
+            footer: { text: `luau-lang/luau • GitHub Releases` },
             timestamp: validIsoDate(rel.published_at),
           },
         });
       }
     } catch (err) {
       const h = recordHealth(state, "luau-releases", false, 0, err.message);
-      report.sources.push({ key: "luau-releases", label: cfg.label, ok: false, count: 0, error: err.message, health: h });
+      report.sources.push({ key: "luau-releases", label: cfg.label, category: "developer", ok: false, count: 0, error: err.message, health: h });
     }
   }
   return events;
 }
 
 // ============================================================
-// MODUL 4: UNIVERSAL RSS / ATOM
+// MODUL 5: RSS / ATOM (100% ROBLOX)
 // ============================================================
 async function collectRssFeeds(state, isFirstRun, report) {
   const seenSet = new Set(state.posts);
@@ -1378,9 +1774,9 @@ async function collectRssFeeds(state, isFirstRun, report) {
       const entries = parseFeedXml(xml);
 
       const h = recordHealth(state, feed.key, true, entries.length, "OK");
-      report.sources.push({ key: feed.key, label: feed.label, ok: true, count: entries.length, health: h });
+      report.sources.push({ key: feed.key, label: feed.label, category: feed.category, ok: true, count: entries.length, health: h });
 
-      let perFeedCandidates = 0;
+      let perFeed = 0;
       for (const entry of entries.slice(0, 12)) {
         const hash = `rss:${feed.key}:${entry.id}`;
         if (seenSet.has(hash)) continue;
@@ -1391,20 +1787,27 @@ async function collectRssFeeds(state, isFirstRun, report) {
         if (isDuplicateTitle(state, entry.title)) continue;
         rememberTitle(state, entry.title);
 
-        if (isFirstRun && perFeedCandidates >= 2) continue;
+        if (isFirstRun && perFeed >= 3) continue;
 
-        const cls = classifyText(`${entry.title} ${entry.summary}`, feed.category);
-        const iconUrl = faviconForUrl(entry.sourceUrl || entry.link);
+        const cls = classifyRobloxText(`${entry.title} ${entry.summary}`, feed.category);
         const desc =
           entry.summary && entry.summary.toLowerCase() !== entry.title.toLowerCase()
             ? entry.summary
             : "";
 
         events.push({
-          group: "rss",
+          id: hash,
+          category: cls.category,
           feedKey: feed.key,
-          route: cls.route,
+          tag: cls.tag,
+          icon: cls.icon,
           priority: cls.priority + (entry.image ? 0.5 : 0),
+          sourceLabel: entry.sourceName || feed.label,
+          titleRaw: entry.title,
+          summaryRaw: desc,
+          url: entry.link,
+          image: entry.image,
+          timestamp: entry.pubDate,
           ping: cls.ping,
           _enrich: { type: "rss", entry, feed },
           embed: {
@@ -1414,41 +1817,38 @@ async function collectRssFeeds(state, isFirstRun, report) {
             author: {
               name: entry.sourceName || feed.label,
               url: entry.sourceUrl || entry.link,
-              icon_url: iconUrl,
+              icon_url: faviconForUrl(entry.sourceUrl || entry.link),
             },
-            description: desc ? `${desc}\n\n[🔗 Baca Selengkapnya](${entry.link || ""})` : undefined,
             image: entry.image ? { url: entry.image } : undefined,
             fields: [
-              { name: "Kategori / Feed", value: feed.label, inline: true },
+              { name: "Feed", value: feed.label, inline: true },
               { name: "Terbit", value: toDiscordTimestamp(entry.pubDate, "R"), inline: true },
               ...(entry.sourceName
                 ? [
                     {
                       name: "Penerbit",
-                      value: entry.sourceUrl
-                        ? `[${entry.sourceName}](${entry.sourceUrl})`
-                        : entry.sourceName,
+                      value: entry.sourceUrl ? `[${entry.sourceName}](${entry.sourceUrl})` : entry.sourceName,
                       inline: true,
                     },
                   ]
                 : []),
             ],
-            footer: { text: `Akio Intel v${CONFIG.version} • ${cls.tag}` },
+            footer: { text: `Roblox Intel • ${cls.tag}` },
             timestamp: entry.pubDate,
           },
         });
-        perFeedCandidates++;
+        perFeed++;
       }
     } catch (err) {
       const h = recordHealth(state, feed.key, false, 0, err.message);
-      report.sources.push({ key: feed.key, label: feed.label, ok: false, count: 0, error: err.message, health: h });
+      report.sources.push({ key: feed.key, label: feed.label, category: feed.category, ok: false, count: 0, error: err.message, health: h });
     }
   }
   return events;
 }
 
 // ============================================================
-// ENRICHMENT ENGINE (Hanya dijalankan untuk pesan yang TERPILIH!)
+// ENRICHMENT + AUTO-TRANSLATE + ACTION BAR
 // ============================================================
 async function fetchRobloxThumbnails(items) {
   const assetIds = [];
@@ -1459,11 +1859,11 @@ async function fetchRobloxThumbnails(items) {
   }
   const map = new Map();
   const tasks = [];
-
   if (assetIds.length > 0) {
-    const url = `https://thumbnails.roblox.com/v1/assets?assetIds=${[...new Set(assetIds)].slice(0, 50).join(",")}&returnPolicy=PlaceHolder&size=420x420&format=Png&isCircular=false`;
     tasks.push(
-      fetchWithRetry(url)
+      fetchWithRetry(
+        `https://thumbnails.roblox.com/v1/assets?assetIds=${[...new Set(assetIds)].slice(0, 50).join(",")}&returnPolicy=PlaceHolder&size=420x420&format=Png&isCircular=false`
+      )
         .then((r) => (r.ok ? r.json() : null))
         .then((j) => {
           for (const d of j?.data || []) {
@@ -1474,9 +1874,10 @@ async function fetchRobloxThumbnails(items) {
     );
   }
   if (bundleIds.length > 0) {
-    const url = `https://thumbnails.roblox.com/v1/bundles/thumbnails?bundleIds=${[...new Set(bundleIds)].slice(0, 50).join(",")}&size=420x420&format=Png&isCircular=false`;
     tasks.push(
-      fetchWithRetry(url)
+      fetchWithRetry(
+        `https://thumbnails.roblox.com/v1/bundles/thumbnails?bundleIds=${[...new Set(bundleIds)].slice(0, 50).join(",")}&size=420x420&format=Png&isCircular=false`
+      )
         .then((r) => (r.ok ? r.json() : null))
         .then((j) => {
           for (const d of j?.data || []) {
@@ -1494,15 +1895,12 @@ async function enrichMarketplaceEvents(events) {
   const mpEvents = events.filter((e) => e._enrich?.type === "marketplace");
   if (mpEvents.length === 0) return;
 
-  const items = mpEvents.map((e) => e._enrich.item);
-  const thumbMap = await fetchRobloxThumbnails(items);
-
+  const thumbMap = await fetchRobloxThumbnails(mpEvents.map((e) => e._enrich.item));
   for (const ev of mpEvents.slice(0, CONFIG.limits.maxMarketplaceEnrich)) {
     const ctx = ev._enrich;
     const item = ctx.item;
     let detail = null;
 
-    // Tarik detail Economy API untuk Asset agar dapat deskripsi lengkap, sales, tanggal rilis & update
     if (item.itemType === "Asset" && !item._created) {
       try {
         const res = await fetchWithRetry(
@@ -1515,13 +1913,10 @@ async function enrichMarketplaceEvents(events) {
       } catch {
         // fallback ke data catalog
       }
-      await sleep(180);
+      await sleep(160);
     }
 
-    const description = truncate(
-      stripHtml(detail?.Description || item.description || ""),
-      380
-    );
+    const description = truncate(stripHtml(detail?.Description || item.description || ""), 360);
     const creatorName = detail?.Creator?.Name || item.creatorName || "Roblox";
     const verified = Boolean(detail?.Creator?.HasVerifiedBadge ?? item.creatorHasVerifiedBadge);
     const creatorType = detail?.Creator?.CreatorType || item.creatorType || "User";
@@ -1539,24 +1934,27 @@ async function enrichMarketplaceEvents(events) {
     const status = isForSale ? "On Sale" : "Off Sale";
     const restrictions = Array.isArray(item.itemRestrictions) ? item.itemRestrictions : [];
     const remaining =
-      detail?.Remaining ??
-      (typeof item.unitsAvailableForConsumption === "number" ? item.unitsAvailableForConsumption : null);
+      detail?.Remaining ?? (typeof item.unitsAvailableForConsumption === "number" ? item.unitsAvailableForConsumption : null);
     const totalQty = typeof item.totalQuantity === "number" ? item.totalQuantity : null;
     const resale =
-      typeof item.lowestResalePrice === "number" && item.lowestResalePrice > 0
-        ? item.lowestResalePrice
-        : null;
+      typeof item.lowestResalePrice === "number" && item.lowestResalePrice > 0 ? item.lowestResalePrice : null;
     const sales = detail?.Sales ?? item._sales ?? null;
     const favorites = typeof item.favoriteCount === "number" ? item.favoriteCount : null;
     const createdAt = detail?.Created || item._created;
     const updatedAt = detail?.Updated || item._updated;
 
-    const linksLine = [
-      `[🛒 Halaman Item](${ctx.url})`,
-      cUrl ? `[👤 Creator](${cUrl})` : null,
-    ]
-      .filter(Boolean)
-      .join("  •  ");
+    if (description) ev.summaryRaw = description;
+    ev.meta = {
+      status,
+      price: formatRobux(price),
+      creator: `${creatorName}${verified ? " ✓" : ""}`,
+      assetType: assetTypeLabel,
+      restrictions,
+      resale: resale !== null ? formatRobux(resale) : null,
+      remaining,
+      sales,
+      favorites,
+    };
 
     ev.embed.author = {
       name: `${creatorName}${verified ? " ✓" : ""} • ${assetTypeLabel}`,
@@ -1564,17 +1962,9 @@ async function enrichMarketplaceEvents(events) {
       icon_url: faviconForUrl("https://www.roblox.com"),
     };
 
-    ev.embed.description = description
-      ? `${description}\n\n${linksLine}`
-      : linksLine;
-
     const fields = [];
     if (ctx.isUpdate && ctx.prev) {
-      fields.push({
-        name: "Status",
-        value: ctx.statusChanged ? `${ctx.prev.status} → **${status}**` : status,
-        inline: true,
-      });
+      fields.push({ name: "Status", value: ctx.statusChanged ? `${ctx.prev.status} → **${status}**` : status, inline: true });
       fields.push({
         name: "Harga",
         value: ctx.priceChanged
@@ -1586,12 +1976,12 @@ async function enrichMarketplaceEvents(events) {
       fields.push({ name: "Status", value: status, inline: true });
       fields.push({ name: "Harga", value: formatRobux(price), inline: true });
     }
-
-    fields.push({ name: "Tipe", value: restrictions.length ? `${assetTypeLabel} (${restrictions.join(", ")})` : assetTypeLabel, inline: true });
-
-    if (resale !== null) {
-      fields.push({ name: "Lowest Resale", value: formatRobux(resale), inline: true });
-    }
+    fields.push({
+      name: "Tipe",
+      value: restrictions.length ? `${assetTypeLabel} (${restrictions.join(", ")})` : assetTypeLabel,
+      inline: true,
+    });
+    if (resale !== null) fields.push({ name: "Lowest Resale", value: formatRobux(resale), inline: true });
     if (remaining !== null) {
       fields.push({
         name: "Sisa Stok",
@@ -1599,24 +1989,15 @@ async function enrichMarketplaceEvents(events) {
         inline: true,
       });
     }
-    if (sales !== null) {
-      fields.push({ name: "Total Terjual", value: Number(sales).toLocaleString("en-US"), inline: true });
-    }
-    if (favorites !== null) {
-      fields.push({ name: "Favorit", value: `⭐ ${favorites.toLocaleString("en-US")}`, inline: true });
-    }
-    if (createdAt) {
-      fields.push({ name: "Dibuat", value: toDiscordTimestamp(createdAt, "R"), inline: true });
-    }
-    if (updatedAt) {
-      fields.push({ name: "Update Terakhir", value: toDiscordTimestamp(updatedAt, "R"), inline: true });
-    }
+    if (sales !== null) fields.push({ name: "Total Terjual", value: Number(sales).toLocaleString("en-US"), inline: true });
+    if (favorites !== null) fields.push({ name: "Favorit", value: `⭐ ${favorites.toLocaleString("en-US")}`, inline: true });
+    if (createdAt) fields.push({ name: "Dibuat", value: toDiscordTimestamp(createdAt, "R"), inline: true });
+    if (updatedAt) fields.push({ name: "Update", value: toDiscordTimestamp(updatedAt, "R"), inline: true });
 
     ev.embed.fields = fields;
-
     const imgUrl = thumbMap.get(ev.itemKey);
     if (imgUrl) {
-      // Gunakan embed.image agar preview item tampil BESAR di Discord
+      ev.image = imgUrl;
       ev.embed.image = { url: imgUrl };
     }
   }
@@ -1639,17 +2020,11 @@ async function enrichDevForumEvents(events) {
       if (!firstPost) continue;
 
       const cooked = String(firstPost.cooked || "");
-      const excerpt = truncate(stripHtml(cooked), 580);
-      if (excerpt) {
-        ev.embed.description = `${excerpt}\n\n[📖 Baca Thread Lengkap](${ev._enrich.url})`;
-      }
+      const excerpt = truncate(stripHtml(cooked), 500);
+      if (excerpt) ev.summaryRaw = excerpt;
 
-      // Ambil avatar author asli
       if (firstPost.avatar_template) {
-        const avatar = safeImageUrl(
-          firstPost.avatar_template.replace("{size}", "128"),
-          "https://devforum.roblox.com"
-        );
+        const avatar = safeImageUrl(firstPost.avatar_template.replace("{size}", "128"), "https://devforum.roblox.com");
         if (avatar) {
           ev.embed.author = {
             name: `${firstPost.display_username || firstPost.username} • ${ev._enrich.feedLabel}`,
@@ -1659,14 +2034,11 @@ async function enrichDevForumEvents(events) {
         }
       }
 
-      // Cari gambar utama dari post jika belum ada image_url
       if (!ev.embed.image?.url) {
         let img = safeImageUrl(data?.image_url, "https://devforum.roblox.com");
         if (!img) {
-          const imgMatches = cooked.matchAll(/<img\b[^>]*\bsrc\s*=\s*["']([^"']+)["'][^>]*>/gi);
-          for (const m of imgMatches) {
-            const fullTag = m[0];
-            if (/class=["'][^"']*(emoji|avatar)/i.test(fullTag)) continue;
+          for (const m of cooked.matchAll(/<img\b[^>]*\bsrc\s*=\s*["']([^"']+)["'][^>]*>/gi)) {
+            if (/class=["'][^"']*(emoji|avatar)/i.test(m[0])) continue;
             const candidate = safeImageUrl(m[1], "https://devforum.roblox.com");
             if (candidate) {
               img = candidate;
@@ -1674,28 +2046,26 @@ async function enrichDevForumEvents(events) {
             }
           }
         }
-        if (img) ev.embed.image = { url: img };
+        if (img) {
+          ev.image = img;
+          ev.embed.image = { url: img };
+        }
       }
 
-      // Tambahkan tags & detail reply
       const tags = Array.isArray(data?.tags) ? data.tags.slice(0, 5) : [];
       if (tags.length > 0) {
-        ev.embed.fields.push({
-          name: "Tags",
-          value: tags.map((tag) => `\`#${tag}\``).join(" "),
-          inline: false,
-        });
+        ev.embed.fields.push({ name: "Tags", value: tags.map((tag) => `\`#${tag}\``).join(" "), inline: false });
       }
     } catch {
-      // skip gracefully
+      // skip
     }
-    await sleep(180);
+    await sleep(160);
   }
 }
 
 async function enrichGitHubCommits(events) {
   const ghEvents = events.filter((e) => e._enrich?.type === "gh-commit");
-  for (const ev of ghEvents.slice(0, 3)) {
+  for (const ev of ghEvents.slice(0, 4)) {
     const { repo, sha } = ev._enrich;
     try {
       const res = await fetchWithRetry(
@@ -1720,11 +2090,7 @@ async function enrichGitHubCommits(events) {
           .map((f) => `• \`${f.filename}\` (+${f.additions}/-${f.deletions})`)
           .join("\n");
         const more = files.length > 5 ? `\n*...dan ${files.length - 5} file lainnya*` : "";
-        ev.embed.fields.push({
-          name: "File Berubah",
-          value: preview + more,
-          inline: false,
-        });
+        ev.embed.fields.push({ name: "File Berubah", value: preview + more, inline: false });
       }
     } catch {
       // ignore
@@ -1735,30 +2101,65 @@ async function enrichGitHubCommits(events) {
 async function enrichRssArticles(events) {
   const rssEvents = events.filter((e) => e._enrich?.type === "rss");
   let ogFetched = 0;
-
   for (const ev of rssEvents) {
-    const { entry } = ev._enrich;
+    const { entry, feed } = ev._enrich;
     if (!entry.link) continue;
-
-    // Jika sudah ada image + summary memadai, tidak perlu scrape artikel
     const needsImage = !ev.embed.image?.url;
-    const needsSummary = !entry.summary || entry.summary.length < 70;
+    const needsSummary = !ev.summaryRaw || ev.summaryRaw.length < 70;
     if (!needsImage && !needsSummary) continue;
     if (ogFetched >= CONFIG.limits.maxArticleOgEnrich) break;
 
     ogFetched++;
     const og = await fetchArticleOgMetadata(entry.link);
     if (!og) continue;
-
     if (needsImage && og.image) {
+      ev.image = og.image;
       ev.embed.image = { url: og.image };
     }
-    if (needsSummary && og.description) {
-      ev.embed.description = `${og.description}\n\n[🔗 Baca Selengkapnya](${og.finalUrl || entry.link})`;
-    }
-    if (og.siteName && (!entry.sourceName || entry.sourceName === ev._enrich.feed.label)) {
+    if (needsSummary && og.description) ev.summaryRaw = og.description;
+    if (og.siteName && (!entry.sourceName || entry.sourceName === feed.label)) {
       ev.embed.author.name = og.siteName;
+      ev.sourceLabel = og.siteName;
     }
+  }
+}
+
+async function attachTranslationAndActionBar(events) {
+  for (const ev of events) {
+    const titleId = await translateToId(ev.titleRaw);
+    const summaryId =
+      ev.summaryRaw && ev.summaryRaw.length >= 12 ? await translateToId(truncate(ev.summaryRaw, 380)) : "";
+
+    ev.titleId = titleId || ev.titleRaw;
+    ev.summaryId = summaryId || ev.summaryRaw;
+
+    const hasNewTitleId = titleId && titleId.toLowerCase() !== String(ev.titleRaw || "").toLowerCase();
+    const hasNewSummaryId =
+      summaryId &&
+      ev.summaryRaw &&
+      summaryId.toLowerCase() !== String(ev.summaryRaw || "").toLowerCase();
+
+    const descLines = [];
+    if (hasNewTitleId) {
+      descLines.push(`🇮🇩 **Judul:** ${truncate(titleId, 200)}`);
+    }
+    if (ev.summaryRaw) {
+      descLines.push(truncate(ev.summaryRaw, 420));
+    }
+    if (hasNewSummaryId) {
+      descLines.push(`\n🇮🇩 ${truncate(summaryId, 420)}`);
+    }
+    ev.embed.description = descLines.join("\n").trim() || undefined;
+
+    const translateUrl = buildTranslateLink(ev.url, `${ev.titleRaw || ""}. ${ev.summaryRaw || ""}`);
+    ev.translateUrl = translateUrl;
+
+    if (!Array.isArray(ev.embed.fields)) ev.embed.fields = [];
+    ev.embed.fields.push({
+      name: "Aksi & Filter Terbaru",
+      value: buildFilterActionBar(translateUrl),
+      inline: false,
+    });
   }
 }
 
@@ -1769,6 +2170,7 @@ async function enrichSelectedEvents(events) {
     enrichGitHubCommits(events),
     enrichRssArticles(events),
   ]);
+  await attachTranslationAndActionBar(events);
 }
 
 // ============================================================
@@ -1780,45 +2182,38 @@ function selectEventsForDispatch(allEvents, isFirstRun) {
       .sort((a, b) => b.priority - a.priority)
       .slice(0, CONFIG.normalRun.maxTotalMessages);
   }
-
   const selected = [];
-  const quotas = CONFIG.firstRun.quotaPerGroup;
-  const byGroup = new Map();
+  const quotas = CONFIG.firstRun.quotaPerCategory;
+  const byCat = new Map();
   for (const ev of allEvents) {
-    if (!byGroup.has(ev.group)) byGroup.set(ev.group, []);
-    byGroup.get(ev.group).push(ev);
+    if (!byCat.has(ev.category)) byCat.set(ev.category, []);
+    byCat.get(ev.category).push(ev);
   }
-
-  for (const [group, quota] of Object.entries(quotas)) {
-    const pool = (byGroup.get(group) || []).sort((a, b) => b.priority - a.priority);
-    if (group === "rss") {
-      const byFeed = new Map();
-      for (const item of pool) {
-        if (!byFeed.has(item.feedKey)) byFeed.set(item.feedKey, []);
-        byFeed.get(item.feedKey).push(item);
-      }
-      const feedKeys = [...byFeed.keys()];
-      let round = 0;
-      let added = 0;
-      while (added < quota && feedKeys.length > 0) {
-        let pushed = false;
-        for (const fk of feedKeys) {
-          if (added >= quota) break;
-          const bucket = byFeed.get(fk);
-          if (bucket && bucket[round]) {
-            selected.push(bucket[round]);
-            added++;
-            pushed = true;
-          }
-        }
-        if (!pushed) break;
-        round++;
-      }
-    } else {
-      selected.push(...pool.slice(0, quota));
-    }
+  for (const [cat, quota] of Object.entries(quotas)) {
+    const pool = (byCat.get(cat) || []).sort((a, b) => b.priority - a.priority);
+    selected.push(...pool.slice(0, quota));
   }
   return selected.slice(0, CONFIG.firstRun.maxTotalMessages);
+}
+
+function buildFeedItems(events) {
+  return events.map((ev) => ({
+    id: ev.id,
+    category: ev.category,
+    tag: ev.tag,
+    icon: ev.icon,
+    title: ev.titleRaw,
+    titleId: ev.titleId || ev.titleRaw,
+    summary: truncate(ev.summaryRaw || "", 360),
+    summaryId: truncate(ev.summaryId || ev.summaryRaw || "", 360),
+    url: ev.url || null,
+    image: ev.image || ev.embed?.image?.url || null,
+    source: ev.sourceLabel || ev.embed?.author?.name || "Roblox",
+    translateUrl: ev.translateUrl || buildTranslateLink(ev.url, ev.titleRaw),
+    priority: Number((ev.priority || 1).toFixed(2)),
+    timestamp: ev.timestamp || new Date().toISOString(),
+    meta: ev.meta || null,
+  }));
 }
 
 // ============================================================
@@ -1829,45 +2224,39 @@ function buildFirstRunSnapshotEmbed(report, toSend, totalDetected) {
   const imgCount = toSend.filter((e) => Boolean(e.embed?.image?.url)).length;
   const lines = report.sources.map((s) =>
     s.ok
-      ? `✅ **${s.label}** — ${s.count} data`
-      : `❌ **${s.label}** — ${truncate(s.error || "Error", 42)}`
+      ? `✅ **${s.label}** (\`${s.category}\`) — ${s.count}`
+      : `❌ **${s.label}** — ${truncate(s.error || "Error", 36)}`
   );
 
   return {
-    title: `🟢 Akio Multi-Feed Watcher v${CONFIG.version} — Active`,
+    title: `🟢 Roblox Intel Watcher v${CONFIG.version} — Online`,
     color: CONFIG.colors.dark,
     description:
-      `Webhook aktif dengan enrichment detail & **preview gambar besar**.\n` +
-      `Mengirim **${toSend.length}** sampel live (**${imgCount}** dilengkapi gambar) dari **${totalDetected}** entri awal.`,
+      `Khusus **Roblox** • **${okCount}/${report.sources.length}** sumber aktif • Nama webhook bawaan Discord.\n` +
+      `Mengirim **${toSend.length}** sampel live (**${imgCount}** ber-gambar) dari **${totalDetected}** entri awal.`,
     fields: [
       {
-        name: `Status Sumber (${okCount}/${report.sources.length} Online)`,
-        value: lines.length ? lines.join("\n") : "Tidak ada sumber aktif.",
+        name: "Status Sumber",
+        value: lines.length ? truncate(lines.join("\n"), 960) : "Tidak ada sumber aktif.",
         inline: false,
       },
       {
         name: "Jadwal Otomatis Berikutnya",
-        value: `<t:${nextCronUnix()}:R> (rutin menit \`:17\` & \`:47\`)`,
+        value: `<t:${nextCronUnix()}:R> (menit \`:17\` & \`:47\`)`,
         inline: true,
       },
       {
-        name: "Total Run / Terkirim",
-        value: `Run #${(report.runCount || 0) + 1}`,
+        name: "Run ke-",
+        value: `#${(report.runCount || 0) + 1}`,
         inline: true,
       },
       {
-        name: "Routing Channel",
-        value: [
-          `Default: ✅`,
-          `Marketplace: ${WEBHOOKS.marketplace ? "Dedicated" : "→ Default"}`,
-          `Leaks: ${WEBHOOKS.leaks ? "Dedicated" : "→ Default"}`,
-          `News: ${WEBHOOKS.news ? "Dedicated" : "→ Default"}`,
-          `Tech: ${WEBHOOKS.tech ? "Dedicated" : "→ Default"}`,
-        ].join(" • "),
+        name: "Filter Terbaru & Dashboard",
+        value: buildFilterActionBar(CONFIG.dashboardUrl),
         inline: false,
       },
     ],
-    footer: { text: `Akio Intel v${CONFIG.version} • Run berikutnya otomatis hanya mengirim update baru.` },
+    footer: { text: `Roblox Intel v${CONFIG.version} • Translate ID & filter dashboard aktif.` },
     timestamp: new Date().toISOString(),
   };
 }
@@ -1882,7 +2271,7 @@ function buildHealthAlertEmbed(failingSources) {
           `• **${s.label}** gagal ${s.health.consecutiveFailures}x berturut-turut: \`${truncate(s.error, 80)}\``
       )
       .join("\n"),
-    footer: { text: `Akio Intel v${CONFIG.version} • Health Monitor` },
+    footer: { text: `Roblox Intel v${CONFIG.version} • Health Monitor` },
     timestamp: new Date().toISOString(),
   };
 }
@@ -1896,7 +2285,7 @@ async function main() {
   const isFirstRun = FORCE_FIRST_RUN || !state.meta.initialized;
 
   console.log(
-    `=== Akio Multi-Feed Watcher v${CONFIG.version} | mode=${isFirstRun ? "FIRST_RUN" : "NORMAL"} | dryRun=${DRY_RUN} ===`
+    `=== Roblox Intel Watcher v${CONFIG.version} | mode=${isFirstRun ? "FIRST_RUN" : "NORMAL"} | dryRun=${DRY_RUN} ===`
   );
 
   const report = {
@@ -1907,6 +2296,7 @@ async function main() {
 
   const results = await Promise.allSettled([
     collectMarketplace(state, isFirstRun, report),
+    collectTrackedMaps(state, isFirstRun, report),
     collectDevForum(state, isFirstRun, report),
     collectGitHub(state, isFirstRun, report),
     collectRssFeeds(state, isFirstRun, report),
@@ -1920,33 +2310,40 @@ async function main() {
 
   const toSend = selectEventsForDispatch(allEvents, isFirstRun);
 
-  // Enrichment gambar besar + metadata mendalam khusus untuk event terpilih
   if (toSend.length > 0) {
-    console.log(`Enriching ${toSend.length} event terpilih (detail + gambar)...`);
+    console.log(`Enriching + translating ${toSend.length} event terpilih...`);
     await enrichSelectedEvents(toSend);
   }
+
+  // Simpan juga sebagian sampel kategori lain ke feed.json supaya dashboard langsung penuh
+  const selectedIds = new Set(toSend.map((e) => e.id));
+  const extraArchivePool = [];
+  const catBuckets = new Map();
+  for (const ev of allEvents) {
+    if (selectedIds.has(ev.id)) continue;
+    const arr = catBuckets.get(ev.category) || [];
+    if (arr.length < 8) {
+      arr.push(ev);
+      catBuckets.set(ev.category, arr);
+    }
+  }
+  for (const arr of catBuckets.values()) extraArchivePool.push(...arr);
 
   let sentCount = 0;
 
   if (isFirstRun && CONFIG.firstRun.sendSnapshotEmbed) {
     try {
       const snap = sanitizeEmbed(buildFirstRunSnapshotEmbed(report, toSend, allEvents.length));
-      await sendDiscordWebhook(resolveWebhook("default"), {
-        username: CONFIG.botName,
-        embeds: [snap],
-      });
+      await sendDiscordWebhook(resolveWebhook("default"), { embeds: [snap] });
       sentCount++;
     } catch (err) {
-      console.error("Gagal kirim snapshot first-run:", err.message);
+      console.error("Gagal kirim snapshot:", err.message);
     }
   }
 
   for (const ev of toSend) {
-    const webhookUrl = resolveWebhook(ev.route);
-    const payload = {
-      username: CONFIG.botName,
-      embeds: [sanitizeEmbed(ev.embed)],
-    };
+    const webhookUrl = resolveWebhook(ev.category);
+    const payload = { embeds: [sanitizeEmbed(ev.embed)] };
     if (ev.ping) {
       payload.content = ev.ping;
       payload.allowed_mentions = { parse: ["roles"] };
@@ -1955,7 +2352,7 @@ async function main() {
       await sendDiscordWebhook(webhookUrl, payload);
       sentCount++;
     } catch (err) {
-      console.error(`Gagal kirim [${ev.route}]:`, err.message);
+      console.error(`Gagal kirim [${ev.category}]:`, err.message);
     }
   }
 
@@ -1965,7 +2362,6 @@ async function main() {
   if (newlyAlerted.length > 0 && !isFirstRun) {
     try {
       await sendDiscordWebhook(resolveWebhook("default"), {
-        username: CONFIG.botName,
         embeds: [sanitizeEmbed(buildHealthAlertEmbed(newlyAlerted))],
       });
     } catch (err) {
@@ -1978,12 +2374,15 @@ async function main() {
   state.meta.runCount = (state.meta.runCount || 0) + 1;
   state.meta.totalSent = (state.meta.totalSent || 0) + sentCount;
 
-  if (!DRY_RUN) saveState(state);
+  if (!DRY_RUN) {
+    saveState(state);
+    saveFeedArchive(buildFeedItems([...toSend, ...extraArchivePool]), report, state);
+  }
 
   const imgTotal = toSend.filter((e) => Boolean(e.embed?.image?.url)).length;
   const elapsed = ((Date.now() - startedAt) / 1000).toFixed(1);
   console.log(
-    `Selesai dalam ${elapsed}s | sumber=${report.sources.length} | kandidat=${allEvents.length} | terkirim=${sentCount} | ber-gambar=${imgTotal}`
+    `Selesai dalam ${elapsed}s | sumber=${report.sources.length} | kandidat=${allEvents.length} | terkirim=${sentCount} | ber-gambar=${imgTotal} | translateCalls=${translateCallsUsed}`
   );
 }
 
