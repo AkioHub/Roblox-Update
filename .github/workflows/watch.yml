@@ -2,12 +2,11 @@ name: Roblox Intel Watcher
 
 on:
   schedule:
-    # Jalan tiap 30 menit di menit :17 & :47
     - cron: "17,47 * * * *"
   workflow_dispatch:
     inputs:
       force_first_run:
-        description: "Kirim ulang snapshot + sampel semua kategori ke Discord?"
+        description: "Kirim ulang snapshot + sampel semua kategori?"
         required: false
         type: boolean
         default: false
@@ -24,41 +23,35 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - name: Checkout repo
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
         with:
           ref: ${{ github.ref }}
-
-      - name: Setup Node.js 20
-        uses: actions/setup-node@v4
+      - uses: actions/setup-node@v4
         with:
           node-version: "20"
-
-      - name: Run Roblox Intel watcher
+      - name: Run Roblox Intel v5.0
         env:
+          DISCORD_BOT_TOKEN: ${{ secrets.DISCORD_BOT_TOKEN }}
+          DISCORD_CHANNEL_ID: ${{ secrets.DISCORD_CHANNEL_ID }}
+          # Opsional jika mau pisah channel per kategori:
+          CHANNEL_KATALOG: ${{ secrets.CHANNEL_KATALOG }}
+          CHANNEL_DEVELOPER: ${{ secrets.CHANNEL_DEVELOPER }}
+          CHANNEL_MAP: ${{ secrets.CHANNEL_MAP }}
+          CHANNEL_LEAK: ${{ secrets.CHANNEL_LEAK }}
+          CHANNEL_ENGINE: ${{ secrets.CHANNEL_ENGINE }}
+          CHANNEL_NEWS: ${{ secrets.CHANNEL_NEWS }}
+          # Fallback otomatis kalau Bot Token/Channel belum diisi:
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
-          # Opsional kalau mau pisah channel Discord per kategori:
-          WEBHOOK_KATALOG: ${{ secrets.WEBHOOK_KATALOG }}
-          WEBHOOK_MARKETPLACE: ${{ secrets.WEBHOOK_MARKETPLACE }}
-          WEBHOOK_DEVELOPER: ${{ secrets.WEBHOOK_DEVELOPER }}
-          WEBHOOK_MAP: ${{ secrets.WEBHOOK_MAP }}
-          WEBHOOK_LEAKS: ${{ secrets.WEBHOOK_LEAKS }}
-          WEBHOOK_ENGINE: ${{ secrets.WEBHOOK_ENGINE }}
-          WEBHOOK_TECH: ${{ secrets.WEBHOOK_TECH }}
-          WEBHOOK_NEWS: ${{ secrets.WEBHOOK_NEWS }}
           GITHUB_TOKEN: ${{ github.token }}
           FORCE_FIRST_RUN: ${{ github.event.inputs.force_first_run || 'false' }}
         run: node watcher.js
-
-      - name: Commit seen.json & feed.json jika berubah
+      - name: Commit state & feed
         run: |
           if [ -n "$(git status --porcelain seen.json feed.json 2>/dev/null)" ]; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
             git add seen.json feed.json
-            git commit -m "chore: update watcher state & feed [skip ci]"
+            git commit -m "chore: update roblox intel [skip ci]"
             git pull --rebase --autostash
             git push
-          else
-            echo "Tidak ada perubahan state/feed."
           fi
