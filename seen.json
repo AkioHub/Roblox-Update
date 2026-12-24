@@ -1,0 +1,1246 @@
+{
+  "meta": {
+    "initialized": true,
+    "version": 2,
+    "createdAt": "2026-12-24T16:22:11.402Z",
+    "lastRunAt": "2026-12-24T16:22:39.445Z",
+    "runCount": 1,
+    "totalSent": 13
+  },
+  "health": {
+    "catalog-recent": {
+      "ok": true,
+      "count": 30,
+      "detail": "OK",
+      "lastCheckedAt": "2026-12-24T16:22:11.750Z",
+      "lastOkAt": "2026-12-24T16:22:11.750Z",
+      "consecutiveFailures": 0
+    },
+    "devforum-updates": {
+      "ok": true,
+      "count": 30,
+      "detail": "OK",
+      "lastCheckedAt": "2026-12-24T16:22:11.880Z",
+      "lastOkAt": "2026-12-24T16:22:11.880Z",
+      "consecutiveFailures": 0
+    },
+    "client-tracker": {
+      "ok": true,
+      "count": 8,
+      "detail": "OK",
+      "lastCheckedAt": "2026-12-24T16:22:11.919Z",
+      "lastOkAt": "2026-12-24T16:22:11.919Z",
+      "consecutiveFailures": 0
+    },
+    "gnews-roblox-leak": {
+      "ok": true,
+      "count": 100,
+      "detail": "OK",
+      "lastCheckedAt": "2026-12-24T16:22:12.063Z",
+      "lastOkAt": "2026-12-24T16:22:12.063Z",
+      "consecutiveFailures": 0
+    },
+    "devforum-latest": {
+      "ok": true,
+      "count": 30,
+      "detail": "OK",
+      "lastCheckedAt": "2026-12-24T16:22:12.205Z",
+      "lastOkAt": "2026-12-24T16:22:12.205Z",
+      "consecutiveFailures": 0
+    },
+    "luau-releases": {
+      "ok": true,
+      "count": 3,
+      "detail": "OK",
+      "lastCheckedAt": "2026-12-24T16:22:12.215Z",
+      "lastOkAt": "2026-12-24T16:22:12.215Z",
+      "consecutiveFailures": 0
+    },
+    "gnews-roblox-id": {
+      "ok": true,
+      "count": 100,
+      "detail": "OK",
+      "lastCheckedAt": "2026-12-24T16:22:12.512Z",
+      "lastOkAt": "2026-12-24T16:22:12.512Z",
+      "consecutiveFailures": 0
+    },
+    "gnews-mlbb-id": {
+      "ok": true,
+      "count": 100,
+      "detail": "OK",
+      "lastCheckedAt": "2026-12-24T16:22:13.030Z",
+      "lastOkAt": "2026-12-24T16:22:13.030Z",
+      "consecutiveFailures": 0
+    },
+    "gnews-mlbb-en": {
+      "ok": true,
+      "count": 100,
+      "detail": "OK",
+      "lastCheckedAt": "2026-12-24T16:22:13.466Z",
+      "lastOkAt": "2026-12-24T16:22:13.466Z",
+      "consecutiveFailures": 0
+    },
+    "catalog-collectibles": {
+      "ok": false,
+      "count": 0,
+      "detail": "HTTP 429",
+      "lastCheckedAt": "2026-12-24T16:22:22.205Z",
+      "lastOkAt": null,
+      "consecutiveFailures": 1
+    }
+  },
+  "items": {
+    "Asset:84114758719044": {
+      "name": "Bumblebee Mech Helmet [Combo]",
+      "price": 95,
+      "status": "On Sale",
+      "restrictions": [],
+      "remaining": 0,
+      "itemType": "Asset",
+      "creator": "TaleOfScripting's UGC",
+      "lastSeenAt": 1798129342206
+    },
+    "Asset:81486173278255": {
+      "name": "Valentinagfg_59",
+      "price": null,
+      "status": "Off Sale",
+      "restrictions": [],
+      "remaining": null,
+      "itemType": "Asset",
+      "creator": "Valentinagfg_59",
+      "lastSeenAt": 1798129342206
+    },
+    "Asset:126372766903151": {
+      "name": "Bumblebee Mech Car Top [Combo]",
+      "price": 140,
+      "status": "On Sale",
+      "restrictions": [],
+      "remaining": 0,
+      "itemType": "Asset",
+      "creator": "TaleOfScripting's UGC",
+      "lastSeenAt": 1798129342206
+    },
+    "Asset:84747181618965": {
+      "name": "paper",
+      "price": null,
+      "status": "Off Sale",
+      "restrictions": [],
+      "remaining": null,
+      "itemType": "Asset",
+      "creator": "1_xcizv",
+      "lastSeenAt": 1798129342206
+    },
+    "Bundle:377057895470065": {
+      "name": "Realistic Cute Brown Frog",
+      "price": 175,
+      "status": "On Sale",
+      "restrictions": [],
+      "remaining": 0,
+      "itemType": "Bundle",
+      "creator": "Cartoony Concepts",
+      "lastSeenAt": 1798129342206
+    },
+    "Asset:110174175740343": {
+      "name": "wlop",
+      "price": null,
+      "status": "Off Sale",
+      "restrictions": [],
+      "remaining": null,
+      "itemType": "Asset",
+      "creator": "Herscout",
+      "lastSeenAt": 1798129342206
+    },
+    "Asset:132785125808103": {
+      "name": "Optimus Prime Mech Helmet [Combo]",
+      "price": 95,
+      "status": "On Sale",
+      "restrictions": [],
+      "remaining": 0,
+      "itemType": "Asset",
+      "creator": "TaleOfScripting's UGC",
+      "lastSeenAt": 1798129342206
+    },
+    "Asset:97026196364329": {
+      "name": "Optimus Prime Mech Exhaust [Combo]",
+      "price": 140,
+      "status": "On Sale",
+      "restrictions": [],
+      "remaining": 0,
+      "itemType": "Asset",
+      "creator": "TaleOfScripting's UGC",
+      "lastSeenAt": 1798129342206
+    },
+    "Asset:132472932323324": {
+      "name": "ydjz",
+      "price": null,
+      "status": "Off Sale",
+      "restrictions": [],
+      "remaining": null,
+      "itemType": "Asset",
+      "creator": "Plix_800",
+      "lastSeenAt": 1798129342206
+    },
+    "Asset:117761332105219": {
+      "name": "Noob Legion",
+      "price": 200,
+      "status": "On Sale",
+      "restrictions": [],
+      "remaining": 0,
+      "itemType": "Asset",
+      "creator": "SpectacularOutfits",
+      "lastSeenAt": 1798129342206
+    },
+    "Asset:76274438364253": {
+      "name": "i",
+      "price": null,
+      "status": "Off Sale",
+      "restrictions": [],
+      "remaining": null,
+      "itemType": "Asset",
+      "creator": "TheQueenPR_31",
+      "lastSeenAt": 1798129342206
+    },
+    "Asset:94910057032887": {
+      "name": "Christmas 2",
+      "price": null,
+      "status": "Off Sale",
+      "restrictions": [],
+      "remaining": null,
+      "itemType": "Asset",
+      "creator": "Vikki_thevollyball",
+      "lastSeenAt": 1798129342206
+    },
+    "Bundle:436487940928199": {
+      "name": "Headless Spider Animation Pack",
+      "price": 300,
+      "status": "On Sale",
+      "restrictions": [],
+      "remaining": 0,
+      "itemType": "Bundle",
+      "creator": "TaleOfScripting's UGC",
+      "lastSeenAt": 1798129342206
+    },
+    "Asset:109640069986757": {
+      "name": "Ezzies",
+      "price": null,
+      "status": "Off Sale",
+      "restrictions": [],
+      "remaining": null,
+      "itemType": "Asset",
+      "creator": "Pumpkie2015",
+      "lastSeenAt": 1798129342206
+    },
+    "Asset:125544531857272": {
+      "name": "Solaris' Wings | Phase 2",
+      "price": 140,
+      "status": "On Sale",
+      "restrictions": [],
+      "remaining": 0,
+      "itemType": "Asset",
+      "creator": "Dispatched Office",
+      "lastSeenAt": 1798129342206
+    },
+    "Asset:83838869746498": {
+      "name": "Slop test",
+      "price": null,
+      "status": "Off Sale",
+      "restrictions": [],
+      "remaining": null,
+      "itemType": "Asset",
+      "creator": "Azure_NightFall",
+      "lastSeenAt": 1798129342206
+    },
+    "Asset:126130740723590": {
+      "name": "a",
+      "price": null,
+      "status": "Off Sale",
+      "restrictions": [],
+      "remaining": null,
+      "itemType": "Asset",
+      "creator": "XJUL1ZZ",
+      "lastSeenAt": 1798129342206
+    },
+    "Asset:137311580124951": {
+      "name": "Solaris' Right Arm | Phase 2",
+      "price": 60,
+      "status": "On Sale",
+      "restrictions": [],
+      "remaining": 0,
+      "itemType": "Asset",
+      "creator": "Dispatched Office",
+      "lastSeenAt": 1798129342206
+    },
+    "Asset:117323110693350": {
+      "name": "CipherBottoms",
+      "price": 0,
+      "status": "On Sale",
+      "restrictions": [
+        "Collectible"
+      ],
+      "remaining": 0,
+      "itemType": "Asset",
+      "creator": "PepperoniPhd",
+      "lastSeenAt": 1798129342206
+    },
+    "Asset:104588242344593": {
+      "name": "Chicken nugget dreams",
+      "price": null,
+      "status": "Off Sale",
+      "restrictions": [],
+      "remaining": null,
+      "itemType": "Asset",
+      "creator": "lukitasluk1",
+      "lastSeenAt": 1798129342206
+    },
+    "Asset:82510039563215": {
+      "name": "Solaris' Left Arm | Phase 2",
+      "price": 60,
+      "status": "On Sale",
+      "restrictions": [],
+      "remaining": 0,
+      "itemType": "Asset",
+      "creator": "Dispatched Office",
+      "lastSeenAt": 1798129342206
+    },
+    "Asset:133886140307771": {
+      "name": "black",
+      "price": null,
+      "status": "Off Sale",
+      "restrictions": [],
+      "remaining": null,
+      "itemType": "Asset",
+      "creator": "wxczqo",
+      "lastSeenAt": 1798129342206
+    },
+    "Asset:129995370885917": {
+      "name": "Solaris' Torso | Phase 2",
+      "price": 140,
+      "status": "On Sale",
+      "restrictions": [],
+      "remaining": 0,
+      "itemType": "Asset",
+      "creator": "Dispatched Office",
+      "lastSeenAt": 1798129342206
+    },
+    "Asset:110453586633602": {
+      "name": "Solaris' Head | Phase 1",
+      "price": 90,
+      "status": "On Sale",
+      "restrictions": [],
+      "remaining": 0,
+      "itemType": "Asset",
+      "creator": "Dispatched Office",
+      "lastSeenAt": 1798129342206
+    },
+    "Asset:133115872615092": {
+      "name": "Solaris' Right Arm | Phase 1",
+      "price": 60,
+      "status": "On Sale",
+      "restrictions": [],
+      "remaining": 0,
+      "itemType": "Asset",
+      "creator": "Dispatched Office",
+      "lastSeenAt": 1798129342206
+    },
+    "Asset:110157624333246": {
+      "name": "Toy Train",
+      "price": 0,
+      "status": "On Sale",
+      "restrictions": [
+        "Collectible"
+      ],
+      "remaining": 22,
+      "itemType": "Asset",
+      "creator": "Endless Eyedeas",
+      "lastSeenAt": 1798129342206
+    },
+    "Asset:78677874494325": {
+      "name": "Scavenger's Mask",
+      "price": 500,
+      "status": "On Sale",
+      "restrictions": [],
+      "remaining": 0,
+      "itemType": "Asset",
+      "creator": "Galactic Gear & Attire",
+      "lastSeenAt": 1798129342206
+    },
+    "Asset:137136078574662": {
+      "name": "Solaris' Torso | Phase 1",
+      "price": 140,
+      "status": "On Sale",
+      "restrictions": [],
+      "remaining": 0,
+      "itemType": "Asset",
+      "creator": "Dispatched Office",
+      "lastSeenAt": 1798129342206
+    },
+    "Asset:123973452650110": {
+      "name": "Snowglobe of Watching",
+      "price": 0,
+      "status": "On Sale",
+      "restrictions": [
+        "Collectible"
+      ],
+      "remaining": 22,
+      "itemType": "Asset",
+      "creator": "Endless Eyedeas",
+      "lastSeenAt": 1798129342206
+    },
+    "Asset:109376767086552": {
+      "name": "Solaris' Left Arm | Phase 1",
+      "price": 60,
+      "status": "On Sale",
+      "restrictions": [],
+      "remaining": 0,
+      "itemType": "Asset",
+      "creator": "Dispatched Office",
+      "lastSeenAt": 1798129342206
+    }
+  },
+  "posts": [
+    "df:3170997",
+    "df:27616",
+    "df:5038569",
+    "df:5038555",
+    "df:5035788",
+    "df:5035761",
+    "df:5035727",
+    "df:5035700",
+    "df:5035671",
+    "df:5035650",
+    "df:5035614",
+    "df:5035493",
+    "df:5035446",
+    "df:5035325",
+    "df:5034216",
+    "ghct:b044d34a6e6a",
+    "ghct:4b389aa8d1b1",
+    "ghct:9008513457c7",
+    "ghct:b2b4c31e453e",
+    "ghct:c35bde6d5288",
+    "ghct:6be9a5349f95",
+    "rss:gnews-roblox-leak:305fab653e95af27",
+    "rss:gnews-roblox-leak:7847d45aa2529f5e",
+    "rss:gnews-roblox-leak:71c1bd253f5a8a1e",
+    "rss:gnews-roblox-leak:27ad01f79cddbadb",
+    "rss:gnews-roblox-leak:24a7a1aab210a291",
+    "rss:gnews-roblox-leak:42067b08db701957",
+    "rss:gnews-roblox-leak:dc545afecfad64b3",
+    "rss:gnews-roblox-leak:89c682b7af1047f2",
+    "rss:gnews-roblox-leak:503a1ce34d18844d",
+    "rss:gnews-roblox-leak:e24b88b6b95dec54",
+    "df:4859773",
+    "df:5011479",
+    "df:5046711",
+    "df:4930524",
+    "df:5046775",
+    "df:5045925",
+    "df:5037089",
+    "df:5046771",
+    "df:4957550",
+    "df:5045489",
+    "df:5046210",
+    "df:5045196",
+    "df:5046527",
+    "df:4226101",
+    "df:5008856",
+    "ghluau:488184338",
+    "ghluau:478849302",
+    "ghluau:469701683",
+    "rss:gnews-roblox-id:b57d8fe561077ef4",
+    "rss:gnews-roblox-id:9a642b4b1ab25af7",
+    "rss:gnews-roblox-id:d61ccf7080f1d4e8",
+    "rss:gnews-roblox-id:bb5f32669ce3fc63",
+    "rss:gnews-roblox-id:0850dfa52982d271",
+    "rss:gnews-roblox-id:bda2e5b7e8ce2ec4",
+    "rss:gnews-roblox-id:b6b8a8334ed0c5f9",
+    "rss:gnews-roblox-id:8634dadf831790be",
+    "rss:gnews-roblox-id:f740fcd445392231",
+    "rss:gnews-roblox-id:e05ab06736c38a35",
+    "rss:gnews-mlbb-id:fe04e9f9b20b8f76",
+    "rss:gnews-mlbb-id:ced1693230eac3ef",
+    "rss:gnews-mlbb-id:35a208a3f1e933f6",
+    "rss:gnews-mlbb-id:d99c0fe8fd64eea1",
+    "rss:gnews-mlbb-id:b9cfb8949880a8ff",
+    "rss:gnews-mlbb-id:cd30fb2d5a299ad0",
+    "rss:gnews-mlbb-id:47b1bf06ee055e82",
+    "rss:gnews-mlbb-id:0bf6b34305279242",
+    "rss:gnews-mlbb-id:cbc4ace77e27f7f3",
+    "rss:gnews-mlbb-id:687a6adf0a81c1ab",
+    "rss:gnews-mlbb-en:9b23d106ed7ec89d",
+    "rss:gnews-mlbb-en:67deb5d9a91d2e6f",
+    "rss:gnews-mlbb-en:559f15d872320f76",
+    "rss:gnews-mlbb-en:3e4f11da7517ef8b",
+    "rss:gnews-mlbb-en:6fbca97168098961",
+    "rss:gnews-mlbb-en:3297907397aabeca",
+    "rss:gnews-mlbb-en:fa16dd2ad084ac61",
+    "rss:gnews-mlbb-en:5d9c2d2727fab4ec",
+    "rss:gnews-mlbb-en:30c65e6adaafa01f",
+    "rss:gnews-mlbb-en:6a4d5b012a6374dd"
+  ],
+  "recentTitles": [
+    {
+      "tokens": [
+        "roblox",
+        "developer",
+        "forum",
+        "rules",
+        "international",
+        "communities"
+      ],
+      "t": 1798129331881
+    },
+    {
+      "tokens": [
+        "about",
+        "updates",
+        "category"
+      ],
+      "t": 1798129331881
+    },
+    {
+      "tokens": [
+        "weekly",
+        "recap",
+        "december"
+      ],
+      "t": 1798129331882
+    },
+    {
+      "tokens": [
+        "early",
+        "access",
+        "program",
+        "headless",
+        "roblox",
+        "studio",
+        "mcp"
+      ],
+      "t": 1798129331882
+    },
+    {
+      "tokens": [
+        "beta",
+        "game",
+        "server",
+        "apis",
+        "team",
+        "test",
+        "team",
+        "create"
+      ],
+      "t": 1798129331882
+    },
+    {
+      "tokens": [
+        "open",
+        "cloud",
+        "apis",
+        "automating",
+        "game",
+        "workflows"
+      ],
+      "t": 1798129331882
+    },
+    {
+      "tokens": [
+        "run",
+        "more",
+        "than",
+        "one",
+        "team",
+        "test",
+        "place"
+      ],
+      "t": 1798129331882
+    },
+    {
+      "tokens": [
+        "beta",
+        "goal",
+        "longer",
+        "play",
+        "sessions",
+        "playtest",
+        "real",
+        "players"
+      ],
+      "t": 1798129331882
+    },
+    {
+      "tokens": [
+        "studio",
+        "updates",
+        "better",
+        "studio",
+        "performance",
+        "mcp",
+        "capabilities"
+      ],
+      "t": 1798129331882
+    },
+    {
+      "tokens": [
+        "flag",
+        "editor",
+        "now",
+        "available",
+        "studio"
+      ],
+      "t": 1798129331883
+    },
+    {
+      "tokens": [
+        "server",
+        "authority",
+        "improvements",
+        "what",
+        "next"
+      ],
+      "t": 1798129331883
+    },
+    {
+      "tokens": [
+        "serialize",
+        "datatypes",
+        "tables",
+        "serializevalue"
+      ],
+      "t": 1798129331883
+    },
+    {
+      "tokens": [
+        "early",
+        "access",
+        "improved",
+        "navigation",
+        "better",
+        "pathfinding",
+        "npcs",
+        "every",
+        "size"
+      ],
+      "t": 1798129331883
+    },
+    {
+      "tokens": [
+        "full",
+        "release",
+        "luau",
+        "asset",
+        "creation",
+        "apis",
+        "plugins",
+        "mcp",
+        "open",
+        "cloud"
+      ],
+      "t": 1798129331883
+    },
+    {
+      "tokens": [
+        "release",
+        "notes",
+        "751"
+      ],
+      "t": 1798129331883
+    },
+    {
+      "tokens": [
+        "roblox",
+        "giftsplosion",
+        "back",
+        "wrap",
+        "mystery",
+        "avatar",
+        "items",
+        "strangers",
+        "get",
+        "gifts",
+        "return",
+        "open",
+        "them",
+        "together",
+        "unwrapping",
+        "days"
+      ],
+      "t": 1798129332063
+    },
+    {
+      "tokens": [
+        "jailbreak",
+        "live",
+        "event",
+        "roblox",
+        "stream",
+        "2024"
+      ],
+      "t": 1798129332064
+    },
+    {
+      "tokens": [
+        "roblox",
+        "revives",
+        "its",
+        "2007",
+        "holiday",
+        "event",
+        "global",
+        "gift",
+        "exchange"
+      ],
+      "t": 1798129332064
+    },
+    {
+      "tokens": [
+        "roblox",
+        "giftsplosion",
+        "day",
+        "time",
+        "free",
+        "items"
+      ],
+      "t": 1798129332064
+    },
+    {
+      "tokens": [
+        "hollow",
+        "platform",
+        "wide",
+        "survival",
+        "event",
+        "halloween"
+      ],
+      "t": 1798129332064
+    },
+    {
+      "tokens": [
+        "roblox",
+        "makes",
+        "its",
+        "esports",
+        "debut",
+        "esports",
+        "nations",
+        "cup",
+        "rivals"
+      ],
+      "t": 1798129332064
+    },
+    {
+      "tokens": [
+        "roblox",
+        "pays",
+        "creators",
+        "revenue",
+        "limited",
+        "mobile",
+        "pre",
+        "roll",
+        "test"
+      ],
+      "t": 1798129332064
+    },
+    {
+      "tokens": [
+        "universal",
+        "tower",
+        "defense",
+        "codes",
+        "december",
+        "2026"
+      ],
+      "t": 1798129332064
+    },
+    {
+      "tokens": [
+        "manchester",
+        "city",
+        "byd",
+        "launch",
+        "road",
+        "matchday",
+        "roblox"
+      ],
+      "t": 1798129332064
+    },
+    {
+      "tokens": [
+        "roblox",
+        "great",
+        "build",
+        "event",
+        "guide",
+        "updated",
+        "scavenger",
+        "hunt",
+        "locations"
+      ],
+      "t": 1798129332064
+    },
+    {
+      "tokens": [
+        "action",
+        "required",
+        "avatar",
+        "joint",
+        "upgrade",
+        "february"
+      ],
+      "t": 1798129332206
+    },
+    {
+      "tokens": [
+        "defeat",
+        "every",
+        "era",
+        "codes",
+        "roblox",
+        "terbaru",
+        "cara",
+        "redeem",
+        "diorama",
+        "suara",
+        "merdeka"
+      ],
+      "t": 1798129332513
+    },
+    {
+      "tokens": [
+        "kode",
+        "redeem",
+        "steal",
+        "anime",
+        "pack",
+        "roblox",
+        "terbaru",
+        "desember",
+        "2026",
+        "klaim",
+        "kode",
+        "aktif"
+      ],
+      "t": 1798129332513
+    },
+    {
+      "tokens": [
+        "kode",
+        "redeem",
+        "blue",
+        "lock",
+        "rivals",
+        "roblox",
+        "desember",
+        "2026"
+      ],
+      "t": 1798129332513
+    },
+    {
+      "tokens": [
+        "update",
+        "kode",
+        "redeem",
+        "fisch",
+        "roblox",
+        "desember",
+        "2026",
+        "pilihan",
+        "hadiah",
+        "menanti"
+      ],
+      "t": 1798129332513
+    },
+    {
+      "tokens": [
+        "bagaimana",
+        "roblox",
+        "menggunakan",
+        "meninjau",
+        "000",
+        "perubahan",
+        "kode",
+        "setiap",
+        "minggu"
+      ],
+      "t": 1798129332513
+    },
+    {
+      "tokens": [
+        "kode",
+        "redeem",
+        "shinobi",
+        "origins",
+        "roblox",
+        "desember",
+        "2026",
+        "755",
+        "spins",
+        "gratis"
+      ],
+      "t": 1798129332513
+    },
+    {
+      "tokens": [
+        "daftar",
+        "redeem",
+        "codes",
+        "anime",
+        "pixel",
+        "legends",
+        "roblox",
+        "desember",
+        "2026",
+        "terbaru"
+      ],
+      "t": 1798129332513
+    },
+    {
+      "tokens": [
+        "kode",
+        "shinobi",
+        "origins",
+        "roblox",
+        "terbaru",
+        "desember",
+        "2026",
+        "cara",
+        "redeem",
+        "nya"
+      ],
+      "t": 1798129332513
+    },
+    {
+      "tokens": [
+        "jadwal",
+        "event",
+        "natal",
+        "roblox",
+        "2026",
+        "game",
+        "hadiahnya"
+      ],
+      "t": 1798129332513
+    },
+    {
+      "tokens": [
+        "reverse",
+        "tower",
+        "defense",
+        "codes",
+        "terbaru",
+        "desember",
+        "2026",
+        "diorama",
+        "suara",
+        "merdeka"
+      ],
+      "t": 1798129332514
+    },
+    {
+      "tokens": [
+        "buff",
+        "kecil",
+        "bikin",
+        "melissa",
+        "mlbb",
+        "jadi",
+        "opsi",
+        "pertama",
+        "gold",
+        "lane",
+        "pasca",
+        "patch"
+      ],
+      "t": 1798129333030
+    },
+    {
+      "tokens": [
+        "penjelasan",
+        "pasif",
+        "dori",
+        "mobile",
+        "legends",
+        "apa",
+        "arti",
+        "marknya",
+        "diorama",
+        "suara",
+        "merdeka"
+      ],
+      "t": 1798129333030
+    },
+    {
+      "tokens": [
+        "event",
+        "mlbb",
+        "desember",
+        "2026",
+        "jadwal",
+        "klaim",
+        "skin",
+        "aang",
+        "gratis",
+        "rilis",
+        "hero",
+        "dori"
+      ],
+      "t": 1798129333030
+    },
+    {
+      "tokens": [
+        "diamond",
+        "gengsi",
+        "membaca",
+        "budaya",
+        "top",
+        "mobile",
+        "legends",
+        "lewat",
+        "sosiologi",
+        "ekonomi"
+      ],
+      "t": 1798129333031
+    },
+    {
+      "tokens": [
+        "cara",
+        "dapat",
+        "skin",
+        "prime",
+        "freya",
+        "mlbb",
+        "mulai",
+        "diamond",
+        "modal",
+        "rp9",
+        "ribuan"
+      ],
+      "t": 1798129333031
+    },
+    {
+      "tokens": [
+        "hero",
+        "counter",
+        "dori",
+        "mobile",
+        "legends",
+        "mage",
+        "baru",
+        "merepotkan",
+        "diorama",
+        "suara",
+        "merdeka"
+      ],
+      "t": 1798129333031
+    },
+    {
+      "tokens": [
+        "mlbb",
+        "putri",
+        "indonesia",
+        "fokus",
+        "pelajari",
+        "patch",
+        "terbaru",
+        "final",
+        "wec",
+        "2026"
+      ],
+      "t": 1798129333031
+    },
+    {
+      "tokens": [
+        "skin",
+        "johnson",
+        "mana",
+        "desain",
+        "mobilnya",
+        "paling",
+        "keren",
+        "mobile",
+        "legends"
+      ],
+      "t": 1798129333031
+    },
+    {
+      "tokens": [
+        "skin",
+        "aamon",
+        "gratis",
+        "mlbb",
+        "klaim",
+        "sebelum",
+        "desember"
+      ],
+      "t": 1798129333031
+    },
+    {
+      "tokens": [
+        "patch",
+        "mlbb",
+        "desember",
+        "2026",
+        "daftar",
+        "lengkap",
+        "perubahannya"
+      ],
+      "t": 1798129333031
+    },
+    {
+      "tokens": [
+        "mlbb",
+        "advanced",
+        "server",
+        "patch",
+        "notes",
+        "nolan",
+        "masha",
+        "obsidia",
+        "nerf",
+        "more"
+      ],
+      "t": 1798129333466
+    },
+    {
+      "tokens": [
+        "mobile",
+        "legends",
+        "season",
+        "start",
+        "date",
+        "skins",
+        "patch",
+        "notes",
+        "latest",
+        "changes"
+      ],
+      "t": 1798129333467
+    },
+    {
+      "tokens": [
+        "mlbb",
+        "patch",
+        "top",
+        "winners",
+        "losers",
+        "season"
+      ],
+      "t": 1798129333467
+    },
+    {
+      "tokens": [
+        "mlbb",
+        "season",
+        "tier",
+        "list",
+        "december",
+        "2026",
+        "best",
+        "meta",
+        "heroes",
+        "current",
+        "patch"
+      ],
+      "t": 1798129333467
+    },
+    {
+      "tokens": [
+        "mobile",
+        "legends",
+        "bang",
+        "bang",
+        "patch",
+        "brings",
+        "survival",
+        "mode",
+        "overhaul",
+        "hero",
+        "rebalances",
+        "themlabel",
+        "launch"
+      ],
+      "t": 1798129333467
+    },
+    {
+      "tokens": [
+        "mobile",
+        "legends",
+        "bang",
+        "bang",
+        "prepares",
+        "release",
+        "its",
+        "134th",
+        "hero",
+        "dori",
+        "mage",
+        "without",
+        "ultimate"
+      ],
+      "t": 1798129333467
+    },
+    {
+      "tokens": [
+        "mobile",
+        "legends",
+        "bang",
+        "bang",
+        "patch",
+        "notes",
+        "july",
+        "2024",
+        "phoveus",
+        "revamp",
+        "other",
+        "hero",
+        "adjustments",
+        "explored"
+      ],
+      "t": 1798129333467
+    },
+    {
+      "tokens": [
+        "mlbb",
+        "hero",
+        "noctis",
+        "plays",
+        "like",
+        "phoveus",
+        "but",
+        "better",
+        "advanced",
+        "server",
+        "overview"
+      ],
+      "t": 1798129333467
+    },
+    {
+      "tokens": [
+        "mobile",
+        "legends",
+        "tier",
+        "list",
+        "best",
+        "heroes",
+        "current",
+        "patch"
+      ],
+      "t": 1798129333467
+    },
+    {
+      "tokens": [
+        "mobile",
+        "legends",
+        "bang",
+        "bang",
+        "patch",
+        "mlbb",
+        "hero",
+        "major",
+        "adjustments",
+        "more"
+      ],
+      "t": 1798129333467
+    }
+  ]
+}
