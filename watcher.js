@@ -1,6 +1,7 @@
-// watcher.js - Roblox Intel v9.0 (Node 20/22/24+, Zero Dependencies)
-// Discord Components V2 (Container + Separator + Grid Buttons + Thumbnail/Gallery)
-// 3 Separated Routes: Roblox Updates | Evade Deep Tracker | Trending / Hype Games
+// watcher.js - Roblox Intel v10.0 (Node 20/22/24+, Zero Dependencies)
+// Full-Color Discord Components V2 (NO grey SECONDARY buttons!)
+// 1-by-1 Top Trending Game Cards (Gamepasses, Prices, Virtual Events, Badges, Votes)
+// Deep Evade Tracker + Full Roblox Updates + Bulletproof Per-Channel Heartbeat
 "use strict";
 
 const fs = require("node:fs");
@@ -11,7 +12,7 @@ const DRY_RUN = ARGS.has("--dry-run") || process.env.DRY_RUN === "true";
 const FORCE_FIRST_RUN = ARGS.has("--first-run") || process.env.FORCE_FIRST_RUN === "true";
 
 // ============================================================
-// ENV & ROUTING (3 GRUP TERPISAH: ROBLOX | EVADE | TREND)
+// ENV & 3-CHANNEL ROUTING (ROBLOX | EVADE | TRENDING)
 // ============================================================
 const BOT_TOKEN = (process.env.DISCORD_BOT_TOKEN || "").trim();
 const GH_TOKEN = (process.env.GITHUB_TOKEN || "").trim();
@@ -23,7 +24,6 @@ const CHANNELS = {
   roblox: (process.env.CHANNEL_ROBLOX || DEFAULT_CH).trim(),
   evade: (process.env.CHANNEL_EVADE || "").trim(),
   trending: (process.env.CHANNEL_TREND || process.env.CHANNEL_TRENDING || "").trim(),
-  // override per sub-kategori (opsional)
   katalog: (process.env.CHANNEL_KATALOG || "").trim(),
   developer: (process.env.CHANNEL_DEVELOPER || "").trim(),
   map: (process.env.CHANNEL_MAP || "").trim(),
@@ -49,51 +49,64 @@ const WEBHOOKS = {
 
 const USE_BOT = Boolean(BOT_TOKEN && (DEFAULT_CH || CHANNELS.roblox || CHANNELS.evade || CHANNELS.trending));
 if (!DRY_RUN && !USE_BOT && !(DEFAULT_WH || WEBHOOKS.roblox || WEBHOOKS.evade || WEBHOOKS.trending)) {
-  console.error("ERROR: Isi DISCORD_BOT_TOKEN + DISCORD_CHANNEL_ID / CHANNEL_ROBLOX (atau DISCORD_WEBHOOK_URL).");
+  console.error("ERROR: Isi DISCORD_BOT_TOKEN + DISCORD_CHANNEL_ID/CHANNEL_ROBLOX (atau DISCORD_WEBHOOK_URL).");
   process.exit(1);
 }
 
 // ============================================================
-// CONFIG
+// CONFIG (NO GREY SECONDARY BUTTONS!)
 // ============================================================
 const IS_COMPONENTS_V2 = 32768; // 1 << 15
-const BTN_STYLE = { PRIMARY: 1, SECONDARY: 2, SUCCESS: 3, DANGER: 4, LINK: 5 };
+// Hanya pakai PRIMARY (biru), SUCCESS (hijau), DANGER (merah) — SECONDARY (abu-abu) dihapus total!
+const BTN_STYLE = { PRIMARY: 1, SUCCESS: 3, DANGER: 4, LINK: 5 };
 
 const CFG = {
-  ver: "9.0",
+  ver: "10.0",
   stateFile: "seen.json",
   saveFeedFile: true,
   feedFile: "feed.json",
   useV2: true,
-  ua: "Mozilla/5.0 (compatible; RobloxIntel/9.0; +https://github.com/AkioHub/Roblox-Update)",
-  timeout: 9000,
-  enrichTimeout: 4500,
+  ui: {
+    brightButtons: true,       // true = tombol full-color 100% terang (disabled: false)
+    useGreyLinkButtons: false, // false = link pakai markdown biru terang (nol tombol abu-abu); true = tombol LINK Discord (selalu abu-abu)
+    showSourceFooter: true,
+  },
+  ua: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) RobloxIntel/10.0",
+  timeout: 9500,
+  enrichTimeout: 5500,
   pool: { collectors: 6, enrich: 4, translate: 3 },
   cronMins: [3, 13, 23, 33, 43, 53],
   heartbeat: {
     enabled: true,
-    cooldownMins: 0, // 0 = selalu kirim info standby saat channel terkait tidak ada update baru
+    cooldownMins: 0,           // 0 = selalu kirim setiap channel yang 0 update baru
+    includeFirstRunEmpty: true,
   },
-  translate: { enabled: true, maxCalls: 28, delayMs: 75 },
+  translate: { enabled: true, maxCalls: 36, delayMs: 65 },
   firstRun: {
-    maxPerGroup: { roblox: 6, evade: 4, trending: 3 },
+    maxPerGroup: { roblox: 8, evade: 7, trending: 7 },
     maxAgeHours: 72,
-    quota: { status: 1, katalog: 2, developer: 1, map: 0, leak: 1, engine: 1, news: 0, evade: 4, trending: 3 },
+    quota: { status: 1, katalog: 2, developer: 2, map: 0, leak: 1, engine: 1, news: 1, evade: 7, trending: 7 },
   },
   normalRun: {
-    maxPerGroup: { roblox: 8, evade: 6, trending: 5 },
+    maxPerGroup: { roblox: 8, evade: 7, trending: 8 },
     maxAgeHours: 36,
     simThreshold: 0.68,
     alertFails: 4,
   },
-  limits: { items: 1200, posts: 2600, titles: 450, feed: 160, mpEnrich: 10, dfEnrich: 6, ghEnrich: 4, ogEnrich: 8 },
+  limits: { items: 1400, posts: 2800, titles: 500, feed: 180, mpEnrich: 10, dfEnrich: 6, ghEnrich: 4, ogEnrich: 8 },
   colors: {
-    base: 0x5865f2,     // blurple accent bar
-    heartbeat: 0x3f3f46,
-    evade: 0x14b8a6,
+    base: 0x5865f2,
+    heartbeat: 0x3b82f6,
+    evade: 0x0ea5e9,
     evadePass: 0x22c55e,
     evadeBadge: 0xf59e0b,
+    evadeEvent: 0x8b5cf6,
     trending: 0xf97316,
+    rank1: 0xf59e0b,
+    rank2: 0x3b82f6,
+    rank3: 0xf97316,
+    rank4: 0x10b981,
+    rank5: 0x8b5cf6,
     katalog: 0x22c55e,
     offSale: 0xef4444,
     priceDown: 0x10b981,
@@ -101,12 +114,12 @@ const CFG = {
     developer: 0x3b82f6,
     map: 0x06b6d4,
     leak: 0xf59e0b,
-    engine: 0x71717a,
-    news: 0xa1a1aa,
-    statusDown: 0xdc2626,
+    engine: 0x6366f1,
+    news: 0x38bdf8,
+    statusDown: 0xef4444,
     statusWarn: 0xf59e0b,
     statusOk: 0x22c55e,
-    alert: 0xdc2626,
+    alert: 0xef4444,
   },
   pings: { evade: "", trending: "", leak: "", onSale: "", outage: "" },
 
@@ -118,24 +131,28 @@ const CFG = {
     url: "https://www.roblox.com/games/9872472334/Evade",
     groupUrl: "https://www.roblox.com/groups/6220194/Hexagon-Development-Community",
     wikiUrl: "https://evade.fandom.com/wiki/Evade_Wiki",
-    spikePct: 35,
-    spikeMin: 4000,
+    boardHours: 6,  // kirim ulang ringkasan lengkap gamepass + badge + event Evade tiap 6 jam
+    spikePct: 30,
+    spikeMin: 3500,
   },
 
-  // Modul Game Trend / Hype
+  // Modul Game Trend / Hype — KIRIM 1-PER-1 DETAIL (#1 s/d #5)
   trending: {
     enabled: true,
-    topEnterRank: 15,     // notif jika game baru masuk top 15
-    rankJumpMin: 5,       // notif jika naik >= 5 rank ke top 12
+    detailCount: 5,       // jumlah top game yang dikirim 1 kartu penuh per game (#1..#5)
+    boardHours: 6,        // kirim papan 1-per-1 ulang setiap 6 jam (dan selalu saat firstRun)
+    topEnterRank: 15,     // alert real-time jika game baru masuk Top 15
+    rankJumpMin: 4,       // alert jika naik >= 4 peringkat ke Top 12
     rankJumpMaxRank: 12,
-    minPlaying: 2500,     // minimal pemain aktif agar bukan game sepi
-    spikePct: 35,         // lonjakan pemain aktif >= 35%
-    spikeMin: 3000,       // minimal +3.000 CCU
+    minPlaying: 2500,
+    spikePct: 30,
+    spikeMin: 3000,
     alertCooldownHours: 6,
-    boardHours: 6,        // kirim papan Top 8 grid game hype setiap 6 jam
+    maxPassesShown: 5,
+    maxBadgesShown: 3,
   },
 
-  // Watchlist opsional
+  // Watchlist opsional tambahan
   trackedAssetIds: [],
   trackedPlaceIds: [],
   onlyNotifyNewIfSpecial: false,
@@ -188,7 +205,7 @@ const CFG = {
   // 1 Official Status Monitor
   statusApi: "https://4277980205320394.hostedstatus.com/1.0/status/59db90dbcdeb2f04dadcf16d",
 
-  // 25 RSS / Atom Feeds (Roblox, Evade, Game Trend)
+  // 25 RSS / Atom Feeds
   rssFeeds: [
     ["evade-wiki", "Evade Wiki", "evade", true, "https://evade.fandom.com/wiki/Special:RecentChanges?feed=rss"],
     ["gn-evade-en", "GNews • Evade (EN)", "evade", true, "https://news.google.com/rss/search?q=%22Roblox+Evade%22+(update+OR+event+OR+codes+OR+gamepass+OR+nextbot)&hl=en-US&gl=US&ceid=US:en"],
@@ -218,17 +235,17 @@ const CFG = {
   ],
 };
 
-// Emoji aman (single codepoint, bebas error Discord Invalid Emoji)
+// Semua kategori punya warna tombol kontras (PRIMARY / SUCCESS / DANGER)
 const CAT = {
-  evade:     { group: "evade",    label: "Evade",   icon: "🎯", color: CFG.colors.evade,      url: CFG.evade.url, linkLabel: "Main Evade" },
-  trending:  { group: "trending", label: "Trend",   icon: "🔥", color: CFG.colors.trending,   url: "https://www.roblox.com/charts", linkLabel: "Roblox Charts" },
-  katalog:   { group: "roblox",   label: "Katalog", icon: "🛒", color: CFG.colors.katalog,    url: "https://www.roblox.com/catalog", linkLabel: "Semua Katalog" },
-  developer: { group: "roblox",   label: "Dev",     icon: "💻", color: CFG.colors.developer,  url: "https://devforum.roblox.com/c/updates/45", linkLabel: "DevForum" },
-  map:       { group: "roblox",   label: "Map",     icon: "📍", color: CFG.colors.map,        url: "https://www.roblox.com/discover", linkLabel: "Discover Map" },
-  leak:      { group: "roblox",   label: "Leak",    icon: "⚡", color: CFG.colors.leak,       url: "https://www.roblox.com/catalog?SortType=3", linkLabel: "Item Terbaru" },
-  engine:    { group: "roblox",   label: "Engine",  icon: "🧩", color: CFG.colors.engine,     url: "https://devforum.roblox.com/c/updates/release-notes/62", linkLabel: "Release Notes" },
-  status:    { group: "roblox",   label: "Status",  icon: "📡", color: CFG.colors.statusDown, url: "https://status.roblox.com/", linkLabel: "Status Roblox" },
-  news:      { group: "roblox",   label: "News",    icon: "📰", color: CFG.colors.news,       url: "https://about.roblox.com/newsroom", linkLabel: "Newsroom" },
+  evade:     { group: "evade",    label: "Evade",   icon: "🎯", btnStyle: BTN_STYLE.PRIMARY, color: CFG.colors.evade,      url: CFG.evade.url, linkLabel: "Main Evade" },
+  trending:  { group: "trending", label: "Trend",   icon: "🔥", btnStyle: BTN_STYLE.DANGER,  color: CFG.colors.trending,   url: "https://www.roblox.com/charts", linkLabel: "Roblox Charts" },
+  katalog:   { group: "roblox",   label: "Katalog", icon: "🛒", btnStyle: BTN_STYLE.SUCCESS, color: CFG.colors.katalog,    url: "https://www.roblox.com/catalog", linkLabel: "Semua Katalog" },
+  developer: { group: "roblox",   label: "Dev",     icon: "💻", btnStyle: BTN_STYLE.PRIMARY, color: CFG.colors.developer,  url: "https://devforum.roblox.com/c/updates/45", linkLabel: "DevForum" },
+  map:       { group: "roblox",   label: "Map",     icon: "📍", btnStyle: BTN_STYLE.PRIMARY, color: CFG.colors.map,        url: "https://www.roblox.com/discover", linkLabel: "Discover Map" },
+  leak:      { group: "roblox",   label: "Leak",    icon: "⚡", btnStyle: BTN_STYLE.DANGER,  color: CFG.colors.leak,       url: "https://www.roblox.com/catalog?SortType=3", linkLabel: "Item Terbaru" },
+  engine:    { group: "roblox",   label: "Engine",  icon: "🧩", btnStyle: BTN_STYLE.PRIMARY, color: CFG.colors.engine,     url: "https://devforum.roblox.com/c/updates/release-notes/62", linkLabel: "Release Notes" },
+  status:    { group: "roblox",   label: "Status",  icon: "📡", btnStyle: BTN_STYLE.SUCCESS, color: CFG.colors.statusOk,   url: "https://status.roblox.com/", linkLabel: "Status Roblox" },
+  news:      { group: "roblox",   label: "News",    icon: "📰", btnStyle: BTN_STYLE.PRIMARY, color: CFG.colors.news,       url: "https://about.roblox.com/newsroom", linkLabel: "Newsroom" },
 };
 
 const GROUPS = {
@@ -236,6 +253,8 @@ const GROUPS = {
   evade:    { label: "Evade Intel",   icon: "🎯", color: CFG.colors.evade,    cats: ["evade"] },
   trending: { label: "Game Trend",    icon: "🔥", color: CFG.colors.trending, cats: ["trending"] },
 };
+
+const RANK_COLORS = [CFG.colors.rank1, CFG.colors.rank2, CFG.colors.rank3, CFG.colors.rank4, CFG.colors.rank5];
 
 const ASSET_TYPES = {
   2:"T-Shirt",8:"Hat",11:"Shirt",12:"Pants",17:"Head",18:"Face",19:"Gear",
@@ -247,7 +266,7 @@ const ASSET_TYPES = {
 };
 
 // ============================================================
-// HELPERS & DISCORD COMPONENTS V2 BUILDERS
+// CORE HELPERS
 // ============================================================
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const sha1 = (s, n = 14) => crypto.createHash("sha1").update(String(s)).digest("hex").slice(0, n);
@@ -255,6 +274,10 @@ const cut = (s, n) => ((s = String(s ?? "").trim()).length <= n ? s : s.slice(0,
 const safeUrl = (u) => {
   const s = String(u || "").trim();
   return /^https?:\/\/\S+$/i.test(s) && s.length <= 512 ? s : undefined;
+};
+const mdUrl = (u) => {
+  const s = safeUrl(u);
+  return s ? s.replace(/\(/g, "%28").replace(/\)/g, "%29") : undefined;
 };
 const fmtNum = (v) => Number(v || 0).toLocaleString("en-US");
 const fmtCompact = (v) => {
@@ -264,71 +287,46 @@ const fmtCompact = (v) => {
   if (n >= 1e3) return `${(n / 1e3).toFixed(1)}K`;
   return String(n);
 };
-const fmtRobux = (v) => (v == null ? "—" : v === 0 ? "GRATIS" : `${fmtNum(v)} R$`);
+const fmtRobux = (v) => (v == null ? "Off Sale" : v === 0 ? "GRATIS" : `${fmtNum(v)} R$`);
 const fmtBytes = (b) => (!b ? "" : b >= 1048576 ? `${(b / 1048576).toFixed(1)} MB` : `${Math.round(b / 1024)} KB`);
 const validIso = (d) => { const x = new Date(d || Date.now()); return Number.isNaN(x.getTime()) ? new Date().toISOString() : x.toISOString(); };
 const unixOf = (iso) => Math.floor(new Date(validIso(iso)).getTime() / 1000);
 const ageHours = (iso) => Math.max(0, (Date.now() - new Date(iso || Date.now()).getTime()) / 36e5);
 const fav = (u) => { try { return `https://www.google.com/s2/favicons?sz=128&domain=${encodeURIComponent(new URL(u).hostname)}`; } catch { return undefined; } };
 const routeGroup = (catOrGroup) => (GROUPS[catOrGroup] ? catOrGroup : (CAT[catOrGroup]?.group || "roblox"));
-const cleanLabel = (s, max = 30) => cut(String(s ?? "").replace(/[\r\n\t]+/g, " ").replace(/\s+/g, " ").trim(), max) || "Info";
+const cleanLabel = (s, max = 26) => cut(String(s ?? "").replace(/[\r\n\t]+/g, " ").replace(/\s+/g, " ").trim(), max) || "Info";
 
-let _btnSeq = 0;
-function badgeBtn(label, opts = {}) {
-  _btnSeq = (_btnSeq + 1) % 99999;
-  const b = {
-    type: 2,
-    style: opts.style || BTN_STYLE.SECONDARY,
-    custom_id: `lbl_${opts.key || "x"}_${_btnSeq}`.slice(0, 95),
-    label: cleanLabel(label, opts.max || 28),
-    disabled: true,
+function mdLink(label, url, emoji = "") {
+  const u = mdUrl(url);
+  if (!u) return "";
+  const txt = String(label || "Buka").replace(/[[\]()]/g, "").trim();
+  return `${emoji ? `${emoji} ` : ""}**[${txt}](${u})**`;
+}
+
+function diffLines(oldText, newText) {
+  const oldArr = String(oldText || "").split(/\r?\n/).map((l) => l.trim()).filter((l) => l.length >= 4);
+  const newArr = String(newText || "").split(/\r?\n/).map((l) => l.trim()).filter((l) => l.length >= 4);
+  const oldSet = new Set(oldArr);
+  const newSet = new Set(newArr);
+  return {
+    added: newArr.filter((l) => !oldSet.has(l)),
+    removed: oldArr.filter((l) => !newSet.has(l)),
   };
-  if (opts.emoji) b.emoji = { name: opts.emoji };
-  return b;
 }
 
-function linkBtn(label, url, emoji = "", max = 30) {
-  const u = safeUrl(url);
-  if (!u) return null;
-  const b = { type: 2, style: BTN_STYLE.LINK, label: cleanLabel(label, max), url: u };
-  if (emoji) b.emoji = { name: emoji };
-  return b;
-}
-
-function actionRow(buttons) {
-  const list = buttons.filter(Boolean).slice(0, 5);
-  return list.length ? { type: 1, components: list } : null;
-}
-
-function btnGrid(buttons, perRow = 2, maxRows = 4) {
-  const valid = buttons.filter(Boolean).slice(0, perRow * maxRows);
-  const rows = [];
-  for (let i = 0; i < valid.length; i += perRow) rows.push(actionRow(valid.slice(i, i + perRow)));
-  return rows.filter(Boolean);
-}
-
-const textComp = (content) => {
-  const c = String(content || "").trim();
-  return c ? { type: 10, content: cut(c, 1900) } : null;
-};
-
-const sepComp = (spacing = 1) => ({ type: 14, divider: true, spacing });
-
-function countV2Nodes(list) {
-  let n = 0;
-  for (const c of list || []) {
-    if (!c) continue;
-    n++;
-    if (Array.isArray(c.components)) n += countV2Nodes(c.components);
-    if (c.accessory) n++;
-    if (Array.isArray(c.items)) n += c.items.length;
-  }
-  return n;
-}
-
-function diffAddedLines(oldDesc, newDesc) {
-  const prevSet = new Set(String(oldDesc || "").split(/\r?\n/).map((l) => l.trim()).filter(Boolean));
-  return String(newDesc || "").split(/\r?\n/).map((l) => l.trim()).filter((l) => l.length >= 4 && !prevSet.has(l));
+function extractEventHints(title, desc) {
+  const text = `${title || ""}\n${desc || ""}`;
+  const hints = [];
+  const tags = [...String(title || "").matchAll(/\[([^\]]{2,24})\]/g)].map((m) => m[1].trim());
+  const eventTags = tags.filter((t) => /event|upd|update|winter|xmas|christmas|halloween|summer|spring|easter|valentine|anniversary|new|code|season|part|limited|2x|3x|beta|release/i.test(t));
+  if (eventTags.length) hints.push(`Tag Judul: ${eventTags.slice(0, 4).map((t) => `\`[${t}]\``).join(" ")}`);
+  const dateLines = text
+    .split(/\r?\n/)
+    .map((l) => l.trim())
+    .filter((l) => l.length >= 6 && l.length <= 140 && /(until|ends?|starts?|release|update every|every (mon|tue|wed|thu|fri|sat|sun)|jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec|202\d|event|patch|redeem|code)/i.test(l))
+    .slice(0, 3);
+  for (const dl of dateLines) hints.push(cut(dl.replace(/^[•\-*\s]+/, ""), 120));
+  return hints;
 }
 
 function recencyBoost(iso) {
@@ -453,13 +451,241 @@ async function trId(text) {
 }
 
 // ============================================================
-// STATE & ARCHIVE (MIGRASI AMAN DARI v8.0)
+// FULL-COLOR DISCORD COMPONENTS V2 BUILDERS + VALIDATOR
+// ============================================================
+let _btnSeq = 0;
+const makeBtnId = (prefix = "c") => {
+  _btnSeq = (_btnSeq + 1) % 999999;
+  return `ri_${String(prefix).replace(/[^a-z0-9_]/gi, "").slice(0, 12)}_${_btnSeq}`;
+};
+
+// Kontras tinggi: tidak pernah mengeluarkan BTN_STYLE.SECONDARY (abu-abu)!
+function colorBtn(label, style = BTN_STYLE.PRIMARY, emoji = "", key = "b", max = 22) {
+  const safeStyle = (style === BTN_STYLE.SUCCESS || style === BTN_STYLE.DANGER) ? style : BTN_STYLE.PRIMARY;
+  const b = {
+    type: 2,
+    style: safeStyle,
+    custom_id: makeBtnId(key),
+    label: cleanLabel(label, max),
+    disabled: !CFG.ui.brightButtons, // true = redup, false = 100% full color terang
+  };
+  if (emoji) b.emoji = { name: emoji };
+  return b;
+}
+
+function linkBtn(label, url, emoji = "", max = 24) {
+  const u = safeUrl(url);
+  if (!u) return null;
+  const b = { type: 2, style: BTN_STYLE.LINK, label: cleanLabel(label, max), url: u };
+  if (emoji) b.emoji = { name: emoji };
+  return b;
+}
+
+function actionRow(buttons) {
+  const list = (buttons || []).filter(Boolean).slice(0, 5);
+  return list.length ? { type: 1, components: list } : null;
+}
+
+function btnGrid(buttons, perRow = 2, maxRows = 4) {
+  const valid = (buttons || []).filter(Boolean).slice(0, perRow * maxRows);
+  const rows = [];
+  for (let i = 0; i < valid.length; i += perRow) rows.push(actionRow(valid.slice(i, i + perRow)));
+  return rows.filter(Boolean);
+}
+
+const textComp = (content) => {
+  const c = String(content || "").trim();
+  return c ? { type: 10, content: cut(c, 1600) } : null;
+};
+
+const sepComp = (spacing = 1) => ({ type: 14, divider: true, spacing });
+
+function buildLinkStrip(links) {
+  const valid = (links || []).filter((x) => x && safeUrl(x[1])).slice(0, 5);
+  if (!valid.length) return { row: null, md: "" };
+  if (CFG.ui.useGreyLinkButtons) {
+    return { row: actionRow(valid.map(([lbl, u, em]) => linkBtn(lbl, u, em || "🔗", 24))), md: "" };
+  }
+  const md = valid.map(([lbl, u, em]) => mdLink(lbl, u, em || "🔗")).filter(Boolean).join("  •  ");
+  return { row: null, md };
+}
+
+function countV2Nodes(list) {
+  let n = 0;
+  for (const c of list || []) {
+    if (!c) continue;
+    n++;
+    if (Array.isArray(c.components)) n += countV2Nodes(c.components);
+    if (c.accessory) n++;
+    if (Array.isArray(c.items)) n += c.items.length;
+  }
+  return n;
+}
+
+function sumV2Chars(list) {
+  let n = 0;
+  for (const c of list || []) {
+    if (!c) continue;
+    if (c.type === 10 && typeof c.content === "string") n += c.content.length;
+    if (Array.isArray(c.components)) n += sumV2Chars(c.components);
+  }
+  return n;
+}
+
+function sanitizeV2(payload) {
+  const seenIds = new Set();
+  const cleanNode = (node) => {
+    if (!node || typeof node !== "object") return null;
+    if (node.type === 10) {
+      const txt = String(node.content || "").trim();
+      return txt ? { type: 10, content: cut(txt, 1600) } : null;
+    }
+    if (node.type === 14) return { type: 14, divider: true, spacing: node.spacing === 2 ? 2 : 1 };
+    if (node.type === 11) {
+      const u = safeImg(node.media?.url);
+      return u ? { type: 11, media: { url: u } } : null;
+    }
+    if (node.type === 12) {
+      const items = (node.items || []).map((it) => safeImg(it?.media?.url)).filter(Boolean).slice(0, 4).map((url) => ({ media: { url } }));
+      return items.length ? { type: 12, items } : null;
+    }
+    if (node.type === 2) {
+      if (node.style === BTN_STYLE.LINK) {
+        const u = safeUrl(node.url);
+        if (!u) return null;
+        return {
+          type: 2,
+          style: BTN_STYLE.LINK,
+          label: cleanLabel(node.label, 80),
+          url: u,
+          ...(node.emoji?.name ? { emoji: { name: node.emoji.name } } : {}),
+        };
+      }
+      // Paksa non-grey!
+      const st = (node.style === BTN_STYLE.SUCCESS || node.style === BTN_STYLE.DANGER) ? node.style : BTN_STYLE.PRIMARY;
+      let cid = String(node.custom_id || makeBtnId("u")).slice(0, 95);
+      while (seenIds.has(cid)) cid = `${cid.slice(0, 88)}_${Math.floor(Math.random() * 9999)}`;
+      seenIds.add(cid);
+      return {
+        type: 2,
+        style: st,
+        custom_id: cid,
+        label: cleanLabel(node.label, 80),
+        disabled: Boolean(node.disabled),
+        ...(node.emoji?.name ? { emoji: { name: node.emoji.name } } : {}),
+      };
+    }
+    if (node.type === 1) {
+      const btns = (node.components || []).map(cleanNode).filter(Boolean).slice(0, 5);
+      return btns.length ? { type: 1, components: btns } : null;
+    }
+    if (node.type === 9) {
+      const t = (node.components || []).map(cleanNode).filter((x) => x && x.type === 10).slice(0, 3);
+      const acc = cleanNode(node.accessory);
+      if (!t.length) return null;
+      return acc ? { type: 9, components: t, accessory: acc } : t[0];
+    }
+    if (node.type === 17) {
+      const ch = (node.components || []).map(cleanNode).filter(Boolean);
+      return ch.length ? { type: 17, accent_color: Number(node.accent_color || CFG.colors.base), components: ch } : null;
+    }
+    return null;
+  };
+
+  let comps = (payload.components || []).map(cleanNode).filter(Boolean);
+  const cont = comps.find((c) => c.type === 17);
+  // Pastikan total komponen <= 39 (batas keras Discord V2 = 40)
+  while (cont && countV2Nodes(comps) > 39 && cont.components.length > 2) {
+    cont.components.splice(cont.components.length - 2, 1);
+  }
+  // Pastikan total teks <= 3600 karakter (batas keras Discord V2 = 4000)
+  while (cont && sumV2Chars(comps) > 3600) {
+    const longest = cont.components.filter((x) => x.type === 10).sort((a, b) => b.content.length - a.content.length)[0];
+    if (!longest || longest.content.length < 120) break;
+    longest.content = cut(longest.content, Math.floor(longest.content.length * 0.72));
+  }
+  return { ...payload, flags: IS_COMPONENTS_V2, components: comps };
+}
+
+function buildV2Card({ color, headerBtns, subtitle, title, summary, iconUrl, bannerUrl, bullets, sections, gridButtons, links, footer, ping }) {
+  const children = [];
+
+  if (headerBtns?.length) {
+    const r = actionRow(headerBtns);
+    if (r) children.push(r, sepComp(1));
+  }
+
+  const headLines = [];
+  if (subtitle) headLines.push(`-# ${subtitle}`);
+  if (title) headLines.push(`### ${cut(title, 200)}`);
+  if (summary) headLines.push(cut(summary, 700));
+  const headText = headLines.join("\n");
+
+  const cIcon = safeImg(iconUrl);
+  const cBanner = safeImg(bannerUrl);
+
+  if (cIcon) {
+    children.push({
+      type: 9,
+      components: [textComp(headText || "### Update")],
+      accessory: { type: 11, media: { url: cIcon } },
+    });
+  } else if (headText) {
+    children.push(textComp(headText));
+  }
+
+  if (cBanner && cBanner !== cIcon) {
+    children.push({ type: 12, items: [{ media: { url: cBanner } }] });
+  }
+
+  if (gridButtons?.length) {
+    children.push(sepComp(1), ...btnGrid(gridButtons, 2, 3));
+  }
+
+  if (bullets && String(bullets).trim()) {
+    children.push(sepComp(1), textComp(cut(bullets, 900)));
+  }
+
+  if (Array.isArray(sections) && sections.length) {
+    for (const sec of sections.slice(0, 3)) {
+      if (!sec || (!sec.body && !sec.header && !sec.buttons?.length)) continue;
+      children.push(sepComp(1));
+      if (sec.buttons?.length) {
+        const sr = actionRow(sec.buttons.slice(0, 3));
+        if (sr) children.push(sr);
+      }
+      const txt = [sec.header ? `**${sec.header}**` : "", sec.body || ""].filter(Boolean).join("\n");
+      if (txt) children.push(textComp(cut(txt, 850)));
+    }
+  }
+
+  const strip = buildLinkStrip(links);
+  if (strip.row) children.push(sepComp(1), strip.row);
+  else if (strip.md) children.push(sepComp(1), textComp(strip.md));
+
+  if (footer && CFG.ui.showSourceFooter) {
+    children.push(textComp(`-# ${cut(footer, 200)}`));
+  }
+
+  const top = [];
+  if (ping) top.push(textComp(ping));
+  top.push({ type: 17, accent_color: color ?? CFG.colors.base, components: children.filter(Boolean) });
+
+  return sanitizeV2({
+    flags: IS_COMPONENTS_V2,
+    components: top,
+    allowed_mentions: ping ? { parse: ["roles"] } : { parse: [] },
+  });
+}
+
+// ============================================================
+// STATE & ARCHIVE (MIGRASI AMAN DARI v8/v9)
 // ============================================================
 function loadState() {
   const base = {
-    meta: { initialized: false, version: 9, runCount: 0, totalSent: 0, lastRunAt: null, lastHb: {} },
-    evade: { initialized: false, game: null, passes: {}, badges: {}, places: {}, products: {} },
-    trending: { initialized: false, ranks: {}, alerted: {}, boardAt: null, snapshot: [] },
+    meta: { initialized: false, version: 10, runCount: 0, totalSent: 0, lastRunAt: null, lastHb: {} },
+    evade: { initialized: false, game: null, passes: {}, badges: {}, places: {}, products: {}, events: {}, boardAt: null },
+    trending: { initialized: false, ranks: {}, details: {}, alerted: {}, boardAt: null, snapshot: [] },
     health: {}, etags: {}, status: null, items: {}, maps: {}, p2u: {}, cv: {}, posts: [], recentTitles: [],
   };
   try {
@@ -467,16 +693,19 @@ function loadState() {
     const raw = JSON.parse(fs.readFileSync(CFG.stateFile, "utf8"));
     return {
       ...base, ...raw,
-      meta: { ...base.meta, ...(raw.meta || {}), lastHb: raw.meta?.lastHb || {}, initialized: Boolean(raw.meta?.initialized ?? raw.initialized), version: 9 },
-      evade: { ...base.evade, ...(raw.evade || {}) },
-      trending: { ...base.trending, ...(raw.trending || {}), ranks: raw.trending?.ranks || {}, alerted: raw.trending?.alerted || {}, snapshot: Array.isArray(raw.trending?.snapshot) ? raw.trending.snapshot : [] },
+      meta: { ...base.meta, ...(raw.meta || {}), lastHb: raw.meta?.lastHb || {}, initialized: Boolean(raw.meta?.initialized ?? raw.initialized), version: 10 },
+      evade: { ...base.evade, ...(raw.evade || {}), passes: raw.evade?.passes || {}, badges: raw.evade?.badges || {}, places: raw.evade?.places || {}, products: raw.evade?.products || {}, events: raw.evade?.events || {} },
+      trending: { ...base.trending, ...(raw.trending || {}), ranks: raw.trending?.ranks || {}, details: raw.trending?.details || {}, alerted: raw.trending?.alerted || {}, snapshot: Array.isArray(raw.trending?.snapshot) ? raw.trending.snapshot : [] },
       etags: raw.etags || {},
       p2u: raw.p2u || raw.placeToUniverse || {},
       cv: raw.cv || {},
       posts: Array.isArray(raw.posts) ? raw.posts : [],
       recentTitles: Array.isArray(raw.recentTitles) ? raw.recentTitles.map((x) => ({ t: x.t || x.tokens || [] })) : [],
     };
-  } catch { return base; }
+  } catch (e) {
+    console.warn("State parse warning, starting fresh:", e.message);
+    return base;
+  }
 }
 
 function saveState(state) {
@@ -500,28 +729,25 @@ function saveFeed(newItems, report, state) {
   for (const x of [...prev, ...newItems]) if (x?.sid) map.set(x.sid, x);
   const items = [...map.values()].sort((a, b) => new Date(b.ts || 0) - new Date(a.ts || 0)).slice(0, CFG.limits.feed);
   fs.writeFileSync(CFG.feedFile, JSON.stringify({
-    ver: 9,
+    ver: 10,
     updatedAt: new Date().toISOString(),
     nextRunUnix: nextCronUnix(),
     runCount: state.meta.runCount,
-    stats: {
-      total: items.length,
-      ok: report.sources.filter((s) => s.ok).length,
-      all: report.sources.length,
-    },
+    stats: { total: items.length, ok: report.sources.filter((s) => s.ok).length, all: report.sources.length },
     items,
   }));
 }
 
-function markHealth(state, report, key, label, cat, ok, count, err = null, cached = false) {
+function markHealth(state, report, key, label, cat, ok, count, err = null, cached = false, optional = false) {
   const prev = state.health[key] || { fails: 0 };
   const h = { ok, count, fails: ok ? 0 : prev.fails + 1, at: new Date().toISOString() };
   state.health[key] = h;
-  report.sources.push({ key, label, cat, group: routeGroup(cat), ok, count, cached, error: err || null, health: h });
+  report.sources.push({ key, label, cat, group: routeGroup(cat), ok, count, cached, optional, error: err || null, health: h });
+  if (!ok) console.warn(`[HEALTH] FAIL ${key} (${label}): ${err}`);
 }
 
 // ============================================================
-// HTTP, ROUTING & DISCORD SENDER (COMPONENTS V2 + FALLBACK)
+// HTTP, ETAG & DISCORD SENDER (WITH DETAILED LOGGING & FALLBACK)
 // ============================================================
 async function http(url, opts = {}, retries = 1, ms = CFG.timeout) {
   const headers = { "User-Agent": CFG.ua, ...(opts.headers || {}) };
@@ -574,7 +800,7 @@ async function postDiscordRaw(endpoint, isBot, payload) {
       continue;
     }
     if (!res.ok) {
-      const txt = cut(await res.text().catch(() => ""), 280);
+      const txt = cut(await res.text().catch(() => ""), 400);
       const err = new Error(`Discord ${res.status}: ${txt}`);
       err.status = res.status;
       if (res.status >= 400 && res.status < 500) throw err;
@@ -584,7 +810,7 @@ async function postDiscordRaw(endpoint, isBot, payload) {
     }
     const rem = res.headers.get("x-ratelimit-remaining");
     const reset = Number(res.headers.get("x-ratelimit-reset-after") || "0");
-    await sleep(rem === "0" && reset > 0 ? Math.min(reset * 1000 + 250, 8000) : 720);
+    await sleep(rem === "0" && reset > 0 ? Math.min(reset * 1000 + 250, 8000) : 760);
     return;
   }
 }
@@ -592,7 +818,7 @@ async function postDiscordRaw(endpoint, isBot, payload) {
 async function sendMessage(catOrGroup, built) {
   const tgt = resolveTarget(catOrGroup);
   if (DRY_RUN) {
-    console.log(`[DRY -> ${tgt.group} (${tgt.targetKey})] nodes=${countV2Nodes(built.v2?.components)} | ${built.debugTitle}`);
+    console.log(`[DRY -> ${tgt.group} (${tgt.targetKey})] nodes=${countV2Nodes(built.v2?.components)} chars=${sumV2Chars(built.v2?.components)} | ${built.debugTitle}`);
     return tgt.targetKey;
   }
   if (CFG.useV2 && built.v2) {
@@ -600,8 +826,9 @@ async function sendMessage(catOrGroup, built) {
       await postDiscordRaw(tgt.endpoint, tgt.isBot, built.v2);
       return tgt.targetKey;
     } catch (e) {
-      console.warn(`V2 fallback [${tgt.group}]: ${e.message}`);
+      console.error(`[V2 ERROR -> ${tgt.group}] ${e.message}`);
       if (!built.embed) throw e;
+      console.warn(`[FALLBACK EMBED -> ${tgt.group}] sending classic embed...`);
     }
   }
   await postDiscordRaw(tgt.isBot ? tgt.endpoint : (tgt.fallbackEndpoint || tgt.endpoint), tgt.isBot, built.embed);
@@ -609,7 +836,177 @@ async function sendMessage(catOrGroup, built) {
 }
 
 // ============================================================
-// XML / RSS / ATOM & CLASSIFIER
+// SHARED ROBLOX DEEP DATA FETCHERS (GAME, VOTES, GAMEPASS, BADGE, VIRTUAL EVENTS)
+// ============================================================
+async function fetchUniverseMeta(universeIds) {
+  const uniq = [...new Set(universeIds.map(String).filter(Boolean))].slice(0, 40);
+  if (!uniq.length) return { games: new Map(), votes: new Map(), banners: new Map(), icons: new Map() };
+  const qs = uniq.join(",");
+  const [gRes, vRes, thRes, icRes] = await Promise.allSettled([
+    http(`https://games.roblox.com/v1/games?universeIds=${qs}`).then((r) => (r.ok ? r.json() : null)),
+    http(`https://games.roblox.com/v1/games/votes?universeIds=${qs}`).then((r) => (r.ok ? r.json() : null)),
+    http(`https://thumbnails.roblox.com/v1/games/multiget/thumbnails?universeIds=${qs}&size=768x432&format=Png&countPerUniverse=1`).then((r) => (r.ok ? r.json() : null)),
+    http(`https://thumbnails.roblox.com/v1/games/icons?universeIds=${qs}&size=256x256&format=Png&isCircular=false`).then((r) => (r.ok ? r.json() : null)),
+  ]);
+
+  const games = new Map(((gRes.status === "fulfilled" && gRes.value?.data) || []).map((d) => [String(d.id), d]));
+  const votes = new Map(((vRes.status === "fulfilled" && vRes.value?.data) || []).map((d) => [String(d.id), d]));
+  const banners = new Map();
+  if (thRes.status === "fulfilled") (thRes.value?.data || []).forEach((d) => d?.thumbnails?.[0]?.imageUrl && banners.set(String(d.universeId), d.thumbnails[0].imageUrl));
+  const icons = new Map();
+  if (icRes.status === "fulfilled") (icRes.value?.data || []).forEach((d) => d?.imageUrl && icons.set(String(d.targetId), d.imageUrl));
+  return { games, votes, banners, icons };
+}
+
+async function fetchUniverseGamepasses(universeId) {
+  let raw = [];
+  let status = 0;
+  try {
+    const r = await http(`https://apis.roblox.com/game-passes/v1/universes/${universeId}/game-passes?passView=Full&pageSize=100`, {}, 1, CFG.enrichTimeout);
+    status = r.status;
+    if (r.ok) {
+      const j = await r.json().catch(() => ({}));
+      raw = Array.isArray(j?.gamePasses) ? j.gamePasses : (Array.isArray(j?.data) ? j.data : []);
+    } else {
+      const fb = await http(`https://games.roblox.com/v1/games/${universeId}/game-passes?limit=100&sortOrder=Asc`, {}, 1, CFG.enrichTimeout);
+      status = fb.status;
+      if (fb.ok) {
+        const fj = await fb.json().catch(() => ({}));
+        raw = Array.isArray(fj?.data) ? fj.data : [];
+      }
+    }
+  } catch (e) {
+    return { ok: false, error: e.message, passes: [] };
+  }
+
+  if (!raw.length && status >= 400) return { ok: false, error: `HTTP ${status}`, passes: [] };
+
+  const passes = raw.map((p) => {
+    const id = String(p.id);
+    const name = String(p.displayName || p.name || `Gamepass #${id}`).trim();
+    const desc = cut(stripHtml(p.displayDescription || p.description || ""), 280);
+    const priceRaw = p.price;
+    const forSale = typeof p.isForSale === "boolean" ? p.isForSale : (priceRaw != null);
+    const price = forSale && priceRaw != null ? Number(priceRaw) : null;
+    const isLimited = /limited|event|winter|xmas|christmas|halloween|summer|easter|season|jan\.|feb\.|mar\.|apr\.|may|jun\.|jul\.|aug\.|sep\.|oct\.|nov\.|dec\./i.test(`${name} ${desc}`);
+    return { id, name, desc, forSale, price, isLimited, url: `https://www.roblox.com/game-pass/${id}`, icon: null };
+  });
+
+  if (passes.length) {
+    const thRes = await http(`https://thumbnails.roblox.com/v1/game-passes?gamePassIds=${passes.slice(0, 30).map((x) => x.id).join(",")}&size=150x150&format=Png`, {}, 0, 4000)
+      .then((r) => (r.ok ? r.json() : null)).catch(() => null);
+    const imgMap = new Map((thRes?.data || []).map((d) => [String(d.targetId), d.imageUrl]));
+    for (const p of passes) p.icon = imgMap.get(p.id) || null;
+  }
+  return { ok: true, error: null, passes };
+}
+
+async function fetchUniverseBadges(universeId, limit = 50) {
+  try {
+    const r = await http(`https://badges.roblox.com/v1/universes/${universeId}/badges?limit=${limit}&sortOrder=Desc`, {}, 1, CFG.enrichTimeout);
+    if (!r.ok) return { ok: false, error: `HTTP ${r.status}`, badges: [] };
+    const j = await r.json().catch(() => ({}));
+    const raw = Array.isArray(j?.data) ? j.data : [];
+    const badges = raw.map((b) => {
+      const st = b.statistics || {};
+      return {
+        id: String(b.id),
+        name: String(b.displayName || b.name || `Badge #${b.id}`).trim(),
+        desc: cut(stripHtml(b.displayDescription || b.description || ""), 260),
+        enabled: Boolean(b.enabled),
+        awardedCount: Number(st.awardedCount || 0),
+        pastDayAwardedCount: Number(st.pastDayAwardedCount || 0),
+        winRate: typeof st.winRatePercentage === "number" ? Number((st.winRatePercentage * 100).toFixed(1)) : null,
+        created: validIso(b.created || b.updated),
+        updated: validIso(b.updated || b.created),
+        url: `https://www.roblox.com/badges/${b.id}`,
+        icon: null,
+      };
+    });
+    if (badges.length) {
+      const bdTh = await http(`https://thumbnails.roblox.com/v1/badges/icons?badgeIds=${badges.slice(0, 15).map((x) => x.id).join(",")}&size=150x150&format=Png`, {}, 0, 4000)
+        .then((res) => (res.ok ? res.json() : null)).catch(() => null);
+      const map = new Map((bdTh?.data || []).map((d) => [String(d.targetId), d.imageUrl]));
+      for (const b of badges) b.icon = map.get(b.id) || null;
+    }
+    return { ok: true, error: null, badges };
+  } catch (e) {
+    return { ok: false, error: e.message, badges: [] };
+  }
+}
+
+async function fetchUniverseEvents(universeId) {
+  try {
+    const r = await http(`https://apis.roblox.com/virtual-events/v1/universes/${universeId}/virtual-events`, {}, 0, 4500);
+    if (!r.ok) return { ok: false, status: r.status, events: [] };
+    const j = await r.json().catch(() => ({}));
+    const raw = Array.isArray(j?.data) ? j.data : (Array.isArray(j) ? j : []);
+    const events = raw.map((ev) => ({
+      id: String(ev.id || ev.title || ""),
+      title: String(ev.displayTitle || ev.title || "Event Game").trim(),
+      subtitle: String(ev.displaySubtitle || ev.subtitle || "").trim(),
+      desc: cut(stripHtml(ev.displayDescription || ev.description || ""), 220),
+      startUtc: ev.eventTime?.startUtc || null,
+      endUtc: ev.eventTime?.endUtc || null,
+      status: String(ev.eventStatus || "unknown"),
+      rsvp: Number(ev.rsvpCounters?.going || ev.goingCount || 0),
+    })).filter((e) => e.id);
+    return { ok: true, status: r.status, events };
+  } catch {
+    return { ok: false, status: 0, events: [] };
+  }
+}
+
+function formatEventSection(vEvents, title, desc) {
+  const active = (vEvents || []).filter((e) => {
+    const end = e.endUtc ? new Date(e.endUtc).getTime() : 0;
+    return !end || end > Date.now() - 3600e3;
+  });
+  if (active.length) {
+    const lines = active.slice(0, 3).map((e) => {
+      const startTs = e.startUtc ? unixOf(e.startUtc) : null;
+      const endTs = e.endUtc ? unixOf(e.endUtc) : null;
+      const started = startTs && startTs * 1000 <= Date.now();
+      const timeStr = startTs && endTs
+        ? `${started ? "Aktif sejak" : "Mulai"} <t:${startTs}:d> (<t:${startTs}:R>) → Selesai <t:${endTs}:d>`
+        : startTs ? `Jadwal: <t:${startTs}:F> (<t:${startTs}:R>)` : "Jadwal belum diumumkan";
+      const rsvpStr = e.rsvp > 0 ? ` · ${fmtCompact(e.rsvp)} RSVP` : "";
+      return `» **${e.title}**\n　${timeStr}${rsvpStr}`;
+    });
+    return { hasOfficial: true, body: lines.join("\n"), count: active.length };
+  }
+  const hints = extractEventHints(title, desc);
+  if (hints.length) {
+    return { hasOfficial: false, body: hints.map((h) => `» ${h}`).join("\n"), count: 0 };
+  }
+  return { hasOfficial: false, body: "» Belum ada Virtual Event resmi terjadwal saat ini.", count: 0 };
+}
+
+function formatGamepassSection(passes, maxShow = 5) {
+  if (!passes || !passes.length) return { body: "» Belum ada gamepass publik yang terdeteksi.", onSaleCount: 0, rangeText: "—" };
+  const onSale = passes.filter((p) => p.forSale && p.price != null);
+  const priced = onSale.map((p) => p.price).sort((a, b) => a - b);
+  const rangeText = priced.length
+    ? (priced[0] === priced[priced.length - 1] ? fmtRobux(priced[0]) : `${fmtRobux(priced[0])} – ${fmtRobux(priced[priced.length - 1])}`)
+    : "Off Sale";
+
+  const sorted = [...passes].sort((a, b) =>
+    (b.forSale ? 1 : 0) - (a.forSale ? 1 : 0) ||
+    (b.isLimited ? 1 : 0) - (a.isLimited ? 1 : 0) ||
+    (a.price ?? 999999) - (b.price ?? 999999)
+  );
+  const lines = sorted.slice(0, maxShow).map((p) => {
+    const tag = p.isLimited ? " ✦" : "";
+    const priceStr = p.forSale ? `**${fmtRobux(p.price)}**` : "Off Sale";
+    const link = `[${cut(p.name, 26)}](${mdUrl(p.url)})`;
+    return `» ${link}${tag} — ${priceStr}`;
+  });
+  if (passes.length > maxShow) lines.push(`» _+ ${passes.length - maxShow} gamepass lainnya tersedia di halaman Store._`);
+  return { body: lines.join("\n"), onSaleCount: onSale.length, rangeText };
+}
+
+// ============================================================
+// XML / RSS / ATOM & SMART CLASSIFIER
 // ============================================================
 const xmlTag = (b, t) => {
   const esc = t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -656,26 +1053,16 @@ function classify(text, fallback = "news") {
   if (/\b(lawsuit|settlement|fine[sd]?|court|sued|attorney|child safety|stock|earnings|revenue|quarter|acquisition|acquires|ceo|outage|down right now)\b/.test(s)) {
     return { cat: "news", tag: /\b(outage|down right now)\b/.test(s) ? "OUTAGE" : "NEWS", prio: /\b(outage|down right now)\b/.test(s) ? 3.5 : 2.3 };
   }
-  if (/\b(leak|leaks|leaked|bocoran|datamine|rumor|sneak peek|unreleased)\b/.test(s)) {
-    return { cat: "leak", tag: "LEAK", prio: 3.1 };
-  }
-  if (/\b(free ugc|ugc drop|limited|collectible|off[\s-]?sale|on[\s-]?sale|price drop|promo code|catalog)\b/.test(s)) {
-    return { cat: "katalog", tag: "KATALOG", prio: 3.0 };
-  }
-  if (/\b(fflag|fastflag|client tracker|bytecode|api dump)\b/.test(s)) {
-    return { cat: "engine", tag: "ENGINE", prio: 2.6 };
-  }
-  if (/\b(studio|luau|creator hub|devforum|rojo|open cloud|developer|plugin)\b/.test(s)) {
-    return { cat: "developer", tag: "DEV", prio: 2.2 };
-  }
-  if (/\b(patch notes|new update|game update|redeem code|codes|kode|map update|season|event)\b/.test(s)) {
-    return { cat: fallback === "developer" ? "developer" : "map", tag: fallback === "developer" ? "DEV" : "MAP / KODE", prio: 2.3 };
-  }
+  if (/\b(leak|leaks|leaked|bocoran|datamine|rumor|sneak peek|unreleased)\b/.test(s)) return { cat: "leak", tag: "LEAK", prio: 3.1 };
+  if (/\b(free ugc|ugc drop|limited|collectible|off[\s-]?sale|on[\s-]?sale|price drop|promo code|catalog)\b/.test(s)) return { cat: "katalog", tag: "KATALOG", prio: 3.0 };
+  if (/\b(fflag|fastflag|client tracker|bytecode|api dump)\b/.test(s)) return { cat: "engine", tag: "ENGINE", prio: 2.6 };
+  if (/\b(studio|luau|creator hub|devforum|rojo|open cloud|developer|plugin)\b/.test(s)) return { cat: "developer", tag: "DEV", prio: 2.2 };
+  if (/\b(patch notes|new update|game update|redeem code|codes|kode|map update|season|event)\b/.test(s)) return { cat: fallback === "developer" ? "developer" : "map", tag: fallback === "developer" ? "DEV" : "MAP/KODE", prio: 2.3 };
   return { cat: fallback, tag: CAT[fallback]?.label.toUpperCase() || "NEWS", prio: 1.5 };
 }
 
 // ============================================================
-// COLLECTOR 1: GAME TREND / HYPE (OFFICIAL ROBLOX EXPLORE API)
+// COLLECTOR 1: TRENDING / HYPE — 1-PER-1 DETAIL CARDS (#1..#5)
 // ============================================================
 async function collectTrending(state, firstRun, report) {
   if (!CFG.trending.enabled) return [];
@@ -692,18 +1079,17 @@ async function collectTrending(state, firstRun, report) {
     const rawSorts = Array.isArray(sortsData?.sorts) ? sortsData.sorts : [];
 
     const want = [
-      { id: "top-trending", re: /top[-_\s]?trending|^trending/i, label: "Top Trending" },
-      { id: "up-and-coming", re: /up[-_\s]?and[-_\s]?coming/i, label: "Up & Coming" },
+      { re: /top[-_\s]?trending|^trending/i, label: "Top Trending" },
+      { re: /up[-_\s]?and[-_\s]?coming/i, label: "Up & Coming" },
     ];
-
     const pickedSorts = [];
     for (const w of want) {
-      const found = rawSorts.find((s) => w.re.test(String(s.sortId || "")) || w.re.test(String(s.sortDisplayName || "")));
-      if (found) pickedSorts.push({ sort: found, label: w.label, sortId: found.sortId });
+      const f = rawSorts.find((s) => w.re.test(String(s.sortId || "")) || w.re.test(String(s.sortDisplayName || "")));
+      if (f) pickedSorts.push({ sort: f, label: w.label, sortId: f.sortId });
     }
     if (!pickedSorts.length) {
-      const fallback = rawSorts.find((s) => /playing|popular|featured/i.test(`${s.sortId} ${s.sortDisplayName}`));
-      if (fallback) pickedSorts.push({ sort: fallback, label: fallback.sortDisplayName || "Popular Now", sortId: fallback.sortId });
+      const fb = rawSorts.find((s) => /playing|popular|featured/i.test(`${s.sortId} ${s.sortDisplayName}`));
+      if (fb) pickedSorts.push({ sort: fb, label: fb.sortDisplayName || "Popular Now", sortId: fb.sortId });
     }
 
     const chartRows = [];
@@ -714,10 +1100,7 @@ async function collectTrending(state, firstRun, report) {
         const cr = await http(`https://apis.roblox.com/explore-api/v1/get-sort-content?sessionId=${sessionId}&sortId=${encodeURIComponent(entry.sortId)}`, {
           headers: { Accept: "application/json" },
         }).catch(() => null);
-        if (cr?.ok) {
-          const cj = await cr.json().catch(() => null);
-          games = Array.isArray(cj?.games) ? cj.games : [];
-        }
+        if (cr?.ok) games = (await cr.json().catch(() => null))?.games || [];
       }
       let rank = 0;
       for (const gm of games) {
@@ -732,7 +1115,6 @@ async function collectTrending(state, firstRun, report) {
           rootPlaceId: gm.rootPlaceId,
           name: gm.name || "Unknown",
           sortLabel: entry.label,
-          sortId: entry.sortId,
           rank,
           playerCount: Number(gm.playerCount || 0),
           upVotes: Number(gm.totalUpVotes || 0),
@@ -743,159 +1125,203 @@ async function collectTrending(state, firstRun, report) {
 
     if (!chartRows.length) throw new Error("Chart kosong");
 
-    const idsStr = chartRows.slice(0, 36).map((x) => x.uid).join(",");
-    const [gRes, thRes, icRes] = await Promise.allSettled([
-      http(`https://games.roblox.com/v1/games?universeIds=${idsStr}`).then((r) => (r.ok ? r.json() : null)),
-      http(`https://thumbnails.roblox.com/v1/games/multiget/thumbnails?universeIds=${idsStr}&size=768x432&format=Png&countPerUniverse=1`).then((r) => (r.ok ? r.json() : null)),
-      http(`https://thumbnails.roblox.com/v1/games/icons?universeIds=${idsStr}&size=256x256&format=Png&isCircular=false`).then((r) => (r.ok ? r.json() : null)),
-    ]);
-
-    const detailMap = new Map(((gRes.status === "fulfilled" && gRes.value?.data) || []).map((d) => [String(d.id), d]));
-    const bannerMap = new Map();
-    if (thRes.status === "fulfilled") (thRes.value?.data || []).forEach((d) => d?.thumbnails?.[0]?.imageUrl && bannerMap.set(String(d.universeId), d.thumbnails[0].imageUrl));
-    const iconMap = new Map();
-    if (icRes.status === "fulfilled") (icRes.value?.data || []).forEach((d) => d?.imageUrl && iconMap.set(String(d.targetId), d.imageUrl));
-
+    const meta = await fetchUniverseMeta(chartRows.map((r) => r.uid));
     markHealth(state, report, "rbx-trending", "Roblox Charts (Hype)", "trending", true, chartRows.length);
 
     const enriched = chartRows.map((row) => {
-      const d = detailMap.get(row.uid);
-      const playing = Number(d?.playing ?? row.playerCount ?? 0);
-      const totVotes = row.upVotes + row.downVotes;
-      const likePct = totVotes > 0 ? Math.round((row.upVotes / totVotes) * 100) : null;
+      const d = meta.games.get(row.uid);
+      const v = meta.votes.get(row.uid);
+      const up = Number(v?.upVotes ?? row.upVotes ?? 0);
+      const down = Number(v?.downVotes ?? row.downVotes ?? 0);
+      const totalVotes = up + down;
+      const likePct = totalVotes > 0 ? Math.round((up / totalVotes) * 100) : null;
       const rootPid = d?.rootPlaceId || row.rootPlaceId;
       return {
         ...row,
         name: d?.name || row.name,
         creator: d?.creator?.name || "Roblox Creator",
-        playing,
+        verified: Boolean(d?.creator?.hasVerifiedBadge),
+        playing: Number(d?.playing ?? row.playerCount ?? 0),
         visits: Number(d?.visits || 0),
         favs: Number(d?.favoritedCount || 0),
-        genre: d?.genre_l1 || d?.genre || "",
+        maxPlayers: Number(d?.maxPlayers || 0),
+        genre: d?.genre_l1 || d?.genre || "Roblox Experience",
+        created: d?.created || null,
         updated: d?.updated || new Date().toISOString(),
+        descRaw: String(d?.description || ""),
         desc: cut(stripHtml(d?.description || ""), 260),
+        upVotes: up,
+        totalVotes,
         likePct,
         url: rootPid ? `https://www.roblox.com/games/${rootPid}` : "https://www.roblox.com/charts",
-        banner: bannerMap.get(row.uid) || iconMap.get(row.uid),
-        icon: iconMap.get(row.uid),
+        banner: meta.banners.get(row.uid) || null,
+        icon: meta.icons.get(row.uid) || null,
       };
     });
 
-    const topBoard = enriched.slice(0, 8);
-    state.trending.snapshot = topBoard.map((g) => ({
-      uid: g.uid, name: g.name, rank: g.rank, sortLabel: g.sortLabel, playing: g.playing, url: g.url,
+    state.trending.snapshot = enriched.slice(0, 8).map((g) => ({
+      uid: g.uid, name: g.name, rank: g.rank, sortLabel: g.sortLabel, playing: g.playing, likePct: g.likePct, url: g.url,
     }));
 
     const now = Date.now();
-    const cooldownMs = CFG.trending.alertCooldownHours * 36e5;
     const prevRanks = state.trending.ranks || {};
     const newRanks = {};
+    const cooldownMs = CFG.trending.alertCooldownHours * 36e5;
+    const lastBoard = state.trending.boardAt ? new Date(state.trending.boardAt).getTime() : 0;
+    const boardDue = trInit || (now - lastBoard >= CFG.trending.boardHours * 36e5);
 
-    const spotlightCands = [];
+    // Helper: buat 1 kartu super detail untuk sebuah game trending
+    const buildGameCard = async (g, badgeTag, badgeStyle, sortOrderPrio, extraHeader = "") => {
+      const [gpRes, bdRes, evRes] = await Promise.all([
+        fetchUniverseGamepasses(g.uid),
+        fetchUniverseBadges(g.uid, 12),
+        fetchUniverseEvents(g.uid),
+      ]);
+      const gpSec = formatGamepassSection(gpRes.passes, CFG.trending.maxPassesShown);
+      const evSec = formatEventSection(evRes.events, g.name, g.descRaw);
+      const topBadges = (bdRes.badges || []).slice(0, CFG.trending.maxBadgesShown);
+      const prev = prevRanks[g.uid];
+      const deltaStr = prev && prev.playing > 0
+        ? (() => {
+            const diff = g.playing - prev.playing;
+            const pct = Math.round((diff / prev.playing) * 100);
+            return diff === 0 ? "Stabil" : `${diff > 0 ? "+" : ""}${fmtCompact(diff)} (${pct > 0 ? "+" : ""}${pct}%)`;
+          })()
+        : "Baru dipantau";
+
+      const prevRankStr = prev && prev.sort === g.sortLabel && prev.rank !== g.rank
+        ? `#${prev.rank} → #${g.rank}`
+        : `#${g.rank}`;
+
+      // Simpan snapshot detail gamepass/event untuk deteksi perubahan di run berikutnya
+      state.trending.details[g.uid] = {
+        passCount: gpRes.passes.length,
+        eventCount: evSec.count,
+        updated: g.updated,
+        at: now,
+      };
+
+      const sections = [
+        {
+          buttons: [
+            colorBtn(`🎫 ${gpRes.passes.length} Gamepass`, BTN_STYLE.SUCCESS, "", `gp_${g.uid}`),
+            colorBtn(`💰 ${gpSec.rangeText}`, BTN_STYLE.PRIMARY, "", `pr_${g.uid}`),
+          ],
+          header: `Gamepass & Harga (${gpSec.onSaleCount} On Sale)`,
+          body: gpSec.body,
+        },
+        {
+          buttons: [
+            colorBtn(evSec.hasOfficial ? "📅 Event Resmi" : "📅 Info Event", evSec.hasOfficial ? BTN_STYLE.SUCCESS : BTN_STYLE.PRIMARY, "", `ev_${g.uid}`),
+          ],
+          header: "Event & Jadwal Update",
+          body: evSec.body,
+        },
+      ];
+
+      if (topBadges.length) {
+        sections.push({
+          header: `Badge Terbaru (${bdRes.badges.length} terdeteksi)`,
+          body: topBadges.map((b) => `» **[${cut(b.name, 26)}](${mdUrl(b.url)})** — ${fmtCompact(b.awardedCount)} diraih${b.winRate != null ? ` (${b.winRate}%)` : ""}`).join("\n"),
+        });
+      }
+
+      const rankColor = g.rank <= 5 ? RANK_COLORS[g.rank - 1] : CFG.colors.trending;
+      const statsBullets = [
+        `» **Rank:** ${prevRankStr} (${g.sortLabel}) · **Tren:** ${deltaStr}`,
+        `» **Pemain Aktif:** ${fmtNum(g.playing)} · **Rating:** ${g.likePct != null ? `${g.likePct}% (${fmtCompact(g.totalVotes)} vote)` : "—"}`,
+        `» **Visits / Favorit:** ${fmtCompact(g.visits)} visits · ${fmtCompact(g.favs)} favorit`,
+        `» **Server / Update:** Maks ${g.maxPlayers || "—"} pemain · Update <t:${unixOf(g.updated)}:R>${g.created ? ` · Rilis <t:${unixOf(g.created)}:d>` : ""}`,
+      ].join("\n");
+
+      return {
+        sid: sha1(`tr1:${g.uid}:${badgeTag}:${new Date().toISOString().slice(0, 13)}`, 10),
+        cat: "trending",
+        tag: badgeTag,
+        headerBtns: [
+          colorBtn(`#${g.rank} ${badgeTag}`, badgeStyle, g.rank <= 3 ? "🔥" : "📈", `rk_${g.uid}`),
+          colorBtn(`${fmtCompact(g.playing)} Aktif`, BTN_STYLE.SUCCESS, "👥", `pl_${g.uid}`),
+          g.likePct != null ? colorBtn(`${g.likePct}% Suka`, g.likePct >= 80 ? BTN_STYLE.PRIMARY : BTN_STYLE.DANGER, "⭐", `rt_${g.uid}`) : null,
+        ].filter(Boolean),
+        prio: sortOrderPrio,
+        skipTranslate: false,
+        src: `${g.creator}${g.verified ? " ✓" : ""}  ·  ${g.genre}${extraHeader}`,
+        title: `#${g.rank}  ${g.name}`,
+        summary: g.desc || `Game hype peringkat #${g.rank} di chart ${g.sortLabel} Roblox.`,
+        url: g.url,
+        iconUrl: g.icon || fav(g.url),
+        bannerUrl: g.banner || null,
+        ts: validIso(g.updated),
+        color: rankColor,
+        customBullets: statsBullets,
+        customSections: sections,
+        customLinks: [
+          ["Main Sekarang", g.url, "🎮"],
+          ["Store / Gamepass", `${g.url}#!/store`, "🎫"],
+          ["Roblox Charts", "https://www.roblox.com/charts", "📈"],
+        ],
+      };
+    };
+
+    // Jika jadwal board tiba (tiap 6 jam atau firstRun): kirim header ringkas + #1..#5 SATU PER SATU!
+    const boardIds = new Set();
+    if (boardDue) {
+      state.trending.boardAt = new Date().toISOString();
+      const topList = enriched.slice(0, CFG.trending.detailCount);
+      events.push({
+        sid: sha1(`tr:hdr:${new Date().toISOString().slice(0, 13)}`, 10),
+        cat: "trending",
+        tag: "TOP 5 LIVE",
+        headerBtns: [
+          colorBtn(`Top ${topList.length} Detail`, BTN_STYLE.DANGER, "🔥", "th_top"),
+          colorBtn("Full Info", BTN_STYLE.PRIMARY, "📊", "th_fi"),
+          colorBtn("Tiap 6 Jam", BTN_STYLE.SUCCESS, "⏱️", "th_tm"),
+        ],
+        prio: 9.9,
+        skipTranslate: true,
+        src: "Roblox Charts  ·  Laporan Top Game",
+        title: `TOP ${topList.length} GAME ROBLOX HYPE — DETAIL 1-PER-1`,
+        summary: "Setiap game dikirim dalam kartu terpisah lengkap dengan daftar Gamepass, harga Robux, jadwal Event resmi, dan statistik pemain live.",
+        url: "https://www.roblox.com/charts",
+        iconUrl: topList[0]?.icon || fav("https://www.roblox.com"),
+        ts: new Date().toISOString(),
+        color: CFG.colors.rank1,
+        customBullets: topList.map((g) => `» **#${g.rank}** [${cut(g.name, 28)}](${mdUrl(g.url)}) — ${fmtCompact(g.playing)} aktif${g.likePct != null ? ` · ${g.likePct}%` : ""}`).join("\n"),
+        customLinks: [["Roblox Charts", "https://www.roblox.com/charts", "📈"], ["Discover Game", "https://www.roblox.com/discover", "🎮"]],
+      });
+
+      const cards = await pMap(topList, 3, (g, idx) => {
+        boardIds.add(g.uid);
+        const tag = g.rank === 1 ? "TOP HYPE" : g.sortLabel.includes("Coming") ? "NAIK DAUN" : "TRENDING";
+        const style = g.rank <= 3 ? BTN_STYLE.DANGER : BTN_STYLE.PRIMARY;
+        return buildGameCard(g, tag, style, 9.5 - idx * 0.1);
+      });
+      events.push(...cards.filter(Boolean));
+    }
+
+    // Deteksi real-time game meledak / baru masuk Top 15 / naik peringkat tajam di luar board
+    const spotCands = [];
     for (const g of enriched) {
       newRanks[g.uid] = { rank: g.rank, sort: g.sortLabel, playing: g.playing, name: g.name, at: now };
-      if (trInit) continue;
+      if (trInit || boardIds.has(g.uid)) continue;
       if (g.playing < CFG.trending.minPlaying) continue;
-      const lastAlert = Number(state.trending.alerted[g.uid] || 0);
-      if (now - lastAlert < cooldownMs) continue;
+      if (now - Number(state.trending.alerted[g.uid] || 0) < cooldownMs) continue;
 
       const prev = prevRanks[g.uid];
-      const enteredTop = !prev && g.rank <= CFG.trending.topEnterRank;
-      const rankJump = prev && prev.sort === g.sortLabel && (prev.rank - g.rank >= CFG.trending.rankJumpMin) && g.rank <= CFG.trending.rankJumpMaxRank;
-      const spike = prev && prev.playing > 0 && (g.playing - prev.playing >= CFG.trending.spikeMin) && (((g.playing - prev.playing) / prev.playing) * 100 >= CFG.trending.spikePct);
+      const entered = !prev && g.rank <= CFG.trending.topEnterRank;
+      const jumped = prev && prev.sort === g.sortLabel && (prev.rank - g.rank >= CFG.trending.rankJumpMin) && g.rank <= CFG.trending.rankJumpMaxRank;
+      const spiked = prev && prev.playing > 0 && (g.playing - prev.playing >= CFG.trending.spikeMin) && (((g.playing - prev.playing) / prev.playing) * 100 >= CFG.trending.spikePct);
 
-      if (enteredTop || rankJump || spike) {
-        const tag = spike ? "PLAYER SPIKE" : enteredTop ? "MASUK TRENDING" : "NAIK RANK";
-        const deltaRank = rankJump ? `${prev.rank} → #${g.rank}` : `#${g.rank}`;
-        const pct = spike ? `+${Math.round(((g.playing - prev.playing) / prev.playing) * 100)}%` : "";
+      if (entered || jumped || spiked) {
         state.trending.alerted[g.uid] = now;
-        spotlightCands.push({
-          sid: sha1(`tr:${g.uid}:${tag}:${g.rank}`, 10),
-          cat: "trending",
-          tag,
-          bigImg: true,
-          badgeStyle: spike ? BTN_STYLE.SUCCESS : BTN_STYLE.PRIMARY,
-          prio: spike ? 5.2 : enteredTop ? 4.9 : 4.5,
-          ping: CFG.pings.trending,
-          src: `${g.sortLabel}  ·  ${g.creator}`,
-          title: `${g.name} — ${tag === "PLAYER SPIKE" ? `Meledak ${pct}` : `Peringkat ${deltaRank}`}`,
-          summary: g.desc || `Sedang ramai dimainkan di chart ${g.sortLabel} Roblox.`,
-          metaPill: `${fmtCompact(g.playing)} aktif`,
-          actionLabel: "Main Sekarang",
-          extraLinks: [
-            ["📈 Roblox Charts", "https://www.roblox.com/charts", ""],
-          ],
-          url: g.url,
-          image: g.banner || g.icon,
-          iconUrl: g.icon || fav(g.url),
-          ts: validIso(g.updated),
-          color: CFG.colors.trending,
-          fields: [
-            { name: "Rank", value: `${deltaRank} (${g.sortLabel})`, inline: true },
-            { name: "Pemain Aktif", value: prev && spike ? `${fmtNum(prev.playing)} → **${fmtNum(g.playing)}**` : fmtNum(g.playing), inline: true },
-            { name: "Visits", value: fmtCompact(g.visits), inline: true },
-            ...(g.likePct != null ? [{ name: "Rating", value: `${g.likePct}% Suka`, inline: true }] : []),
-            ...(g.genre ? [{ name: "Genre", value: g.genre, inline: true }] : []),
-          ],
-        });
+        spotCands.push({ g, tag: spiked ? "SPIKE" : entered ? "BARU TREND" : "NAIK RANK", style: spiked ? BTN_STYLE.DANGER : BTN_STYLE.SUCCESS });
       }
     }
     state.trending.ranks = newRanks;
-    events.push(...spotlightCands.slice(0, 3));
 
-    // Papan Grid Top 8 Game Hype (layout 2 kolom tombol mirip screenshot!)
-    const lastBoard = state.trending.boardAt ? new Date(state.trending.boardAt).getTime() : 0;
-    const boardDue = trInit || (now - lastBoard >= CFG.trending.boardHours * 36e5);
-    if (boardDue && topBoard.length) {
-      state.trending.boardAt = new Date().toISOString();
-      const bulletList = topBoard.slice(0, 6).map((g, i) => `» **#${i + 1} ${cut(g.name, 30)}** — ${fmtCompact(g.playing)} aktif${g.likePct != null ? ` · ${g.likePct}%` : ""}`).join("\n");
-      events.push({
-        sid: sha1(`tr:board:${new Date().toISOString().slice(0, 13)}`, 10),
-        cat: "trending",
-        tag: "TOP HYPE",
-        badgeStyle: BTN_STYLE.PRIMARY,
-        bigImg: false,
-        prio: 5.8,
-        src: "Roblox Charts  ·  Live Hype Board",
-        title: "GAME ROBLOX YANG LAGI HYPE",
-        summary: "Klik tombol game di bawah untuk langsung masuk ke map yang lagi ramai dimainkan saat ini.",
-        metaPill: `${topBoard.length} Game`,
-        customGrid: topBoard.map((g) => linkBtn(cut(g.name, 22), g.url, "🎮", 24)),
-        customBullets: bulletList,
-        extraLinks: [["📈 Lihat Semua Charts", "https://www.roblox.com/charts", ""]],
-        url: "https://www.roblox.com/charts",
-        image: topBoard[0]?.icon,
-        ts: new Date().toISOString(),
-        color: CFG.colors.trending,
-      });
-    }
-
-    if (trInit && enriched.length > 0 && !spotlightCands.length) {
-      for (const g of enriched.slice(0, 2)) {
-        events.push({
-          sid: sha1(`tr:init:${g.uid}`, 10),
-          cat: "trending",
-          tag: g.sortLabel.toUpperCase(),
-          badgeStyle: BTN_STYLE.SUCCESS,
-          bigImg: true,
-          prio: 5.0 - g.rank * 0.05,
-          src: `${g.sortLabel}  ·  ${g.creator}`,
-          title: `#${g.rank} ${g.name}`,
-          summary: g.desc || `Game hype teratas di chart ${g.sortLabel}.`,
-          metaPill: `${fmtCompact(g.playing)} aktif`,
-          actionLabel: "Main Sekarang",
-          url: g.url,
-          image: g.banner || g.icon,
-          iconUrl: g.icon || fav(g.url),
-          ts: validIso(g.updated),
-          color: CFG.colors.trending,
-          fields: [
-            { name: "Pemain Aktif", value: fmtNum(g.playing), inline: true },
-            { name: "Visits", value: fmtCompact(g.visits), inline: true },
-            ...(g.likePct != null ? [{ name: "Rating", value: `${g.likePct}% Suka`, inline: true }] : []),
-          ],
-        });
-      }
+    if (spotCands.length) {
+      const spotCards = await pMap(spotCands.slice(0, 3), 2, (c, idx) => buildGameCard(c.g, c.tag, c.style, 8.0 - idx * 0.1, "  ·  Alert Real-Time"));
+      events.push(...spotCards.filter(Boolean));
     }
 
     state.trending.initialized = true;
@@ -907,279 +1333,291 @@ async function collectTrending(state, firstRun, report) {
 }
 
 // ============================================================
-// COLLECTOR 2: EVADE DEEP TRACKER
+// COLLECTOR 2: EVADE DEEP TRACKER (LIVE, GAMEPASS FULL, BADGES, EVENTS, DIFF)
 // ============================================================
 async function collectEvade(state, firstRun, report) {
   if (!CFG.evade.enabled) return [];
   const uid = CFG.evade.universeId;
   const pid = CFG.evade.placeId;
   const evInit = firstRun || !state.evade.initialized;
+  const now = Date.now();
+  const boardDue = evInit || (now - (state.evade.boardAt ? new Date(state.evade.boardAt).getTime() : 0) >= CFG.evade.boardHours * 36e5);
   const events = [];
 
-  const [gameRes, thRes, icRes, gpRes, bdRes, plRes, stRes] = await Promise.allSettled([
-    http(`https://games.roblox.com/v1/games?universeIds=${uid}`),
-    http(`https://thumbnails.roblox.com/v1/games/multiget/thumbnails?universeIds=${uid}&size=768x432&format=Png&countPerUniverse=1`),
-    http(`https://thumbnails.roblox.com/v1/games/icons?universeIds=${uid}&size=256x256&format=Png&isCircular=false`),
-    http(`https://apis.roblox.com/game-passes/v1/universes/${uid}/game-passes?passView=Full&pageSize=100`),
-    http(`https://badges.roblox.com/v1/universes/${uid}/badges?limit=50&sortOrder=Desc`),
-    http(`https://develop.roblox.com/v1/universes/${uid}/places?sortOrder=Desc&limit=50`),
-    http(`https://apis.roblox.com/experience-store/v1/universes/${uid}/store`),
+  const [meta, gpRes, bdRes, evRes, plRes, stRes] = await Promise.all([
+    fetchUniverseMeta([uid]),
+    fetchUniverseGamepasses(uid),
+    fetchUniverseBadges(uid, 50),
+    fetchUniverseEvents(uid),
+    http(`https://develop.roblox.com/v1/universes/${uid}/places?sortOrder=Desc&limit=50`, {}, 0, 4500).then(async (r) => ({ ok: r.ok, status: r.status, data: r.ok ? await r.json().catch(() => ({})) : null })).catch((e) => ({ ok: false, status: 0, error: e.message })),
+    http(`https://apis.roblox.com/experience-store/v1/universes/${uid}/store`, {}, 0, 4500).then(async (r) => ({ ok: r.ok, status: r.status, data: r.ok ? await r.json().catch(() => ({})) : null })).catch((e) => ({ ok: false, status: 0, error: e.message })),
   ]);
 
-  let gameIcon = fav(CFG.evade.url);
-  let gameBanner = null;
-  if (icRes.status === "fulfilled" && icRes.value.ok) {
-    gameIcon = (await icRes.value.json().catch(() => null))?.data?.[0]?.imageUrl || gameIcon;
-  }
-  if (thRes.status === "fulfilled" && thRes.value.ok) {
-    gameBanner = (await thRes.value.json().catch(() => null))?.data?.[0]?.thumbnails?.[0]?.imageUrl || null;
+  const g = meta.games.get(String(uid)) || null;
+  const v = meta.votes.get(String(uid)) || null;
+  const gameIcon = meta.icons.get(String(uid)) || fav(CFG.evade.url);
+  const gameBanner = meta.banners.get(String(uid)) || null;
+
+  const up = Number(v?.upVotes || 0), down = Number(v?.downVotes || 0);
+  const likePct = up + down > 0 ? Math.round((up / (up + down)) * 100) : null;
+
+  // Health marks yang jujur & akurat (tidak lagi diam saat gagal!)
+  markHealth(state, report, "evade-game", "Evade Experience", "evade", Boolean(g), g ? 1 : 0, g ? null : "Gagal fetch games API");
+  markHealth(state, report, "evade-passes", "Evade Gamepasses", "evade", gpRes.ok, gpRes.passes.length, gpRes.error);
+  markHealth(state, report, "evade-badges", "Evade Badges & Event", "evade", bdRes.ok, bdRes.badges.length, bdRes.error);
+  if (evRes.ok) markHealth(state, report, "evade-events", "Evade Virtual Events", "evade", true, evRes.events.length);
+  else if (evRes.status === 401 || evRes.status === 403 || evRes.status === 404) {
+    console.log(`[OPTIONAL] evade-events HTTP ${evRes.status} (tidak ada event resmi publik / auth)`);
+  } else markHealth(state, report, "evade-events", "Evade Virtual Events", "evade", false, 0, `HTTP ${evRes.status}`, false, true);
+
+  if (plRes.ok) markHealth(state, report, "evade-places", "Evade Sub-Places", "evade", true, (plRes.data?.data || []).length);
+  else if (plRes.status === 401 || plRes.status === 403) {
+    console.log(`[OPTIONAL] evade-places HTTP ${plRes.status} (memerlukan cookie auth Roblox)`);
+  } else markHealth(state, report, "evade-places", "Evade Sub-Places", "evade", false, 0, plRes.error || `HTTP ${plRes.status}`, false, true);
+
+  if (stRes.ok) {
+    const prods = Array.isArray(stRes.data) ? stRes.data : (stRes.data?.products || stRes.data?.data || []);
+    markHealth(state, report, "evade-store", "Evade Dev Products", "evade", true, prods.length);
+  } else if (stRes.status !== 401 && stRes.status !== 403 && stRes.status !== 404) {
+    markHealth(state, report, "evade-store", "Evade Dev Products", "evade", false, 0, stRes.error || `HTTP ${stRes.status}`, false, true);
   }
 
-  let g = null;
-  if (gameRes.status === "fulfilled" && gameRes.value.ok) {
-    g = (await gameRes.value.json().catch(() => null))?.data?.[0] || null;
-  }
+  // 1. Main Evade Live Overview / Changelog Diff
   if (g) {
-    markHealth(state, report, "evade-game", "Evade Experience", "evade", true, 1);
     const prev = state.evade.game;
     const rawDesc = String(g.description || "");
     const dHash = sha1(rawDesc, 12);
-    const addedLines = prev ? diffAddedLines(prev.desc, rawDesc) : [];
+    const diff = prev ? diffLines(prev.desc, rawDesc) : { added: [], removed: [] };
     const upd = prev && prev.updated !== g.updated;
     const ren = prev && prev.name !== g.name;
     const spike = prev && g.playing - prev.playing >= CFG.evade.spikeMin && prev.playing > 0 && ((g.playing - prev.playing) / prev.playing) * 100 >= CFG.evade.spikePct;
 
-    state.evade.game = {
-      name: g.name, updated: g.updated, dHash, desc: cut(rawDesc, 3200),
-      playing: g.playing || 0, visits: g.visits || 0, favs: g.favoritedCount || 0,
-    };
+    state.evade.game = { name: g.name, updated: g.updated, dHash, desc: cut(rawDesc, 3200), playing: g.playing || 0, visits: g.visits || 0, favs: g.favoritedCount || 0 };
 
-    const bullets = rawDesc.split(/\r?\n/).map((l) => l.trim()).filter((l) => /^[•\-*❄️💫📜🍪💘🎃☀️🎄🎉🔥⚡]/.test(l)).slice(0, 6);
+    const evSec = formatEventSection(evRes.events, g.name, rawDesc);
+    const gpSec = formatGamepassSection(gpRes.passes, 6);
 
-    if (evInit) {
+    if (boardDue) {
+      state.evade.boardAt = new Date().toISOString();
+      const topBullets = rawDesc.split(/\r?\n/).map((l) => l.trim()).filter((l) => /^[•\-*❄️💫📜🍪💘🎃☀️🎄🎉🔥⚡]/.test(l)).slice(0, 6);
       events.push({
-        sid: sha1(`evade:init:${g.updated}:${dHash}`, 10),
-        cat: "evade", tag: "LIVE INFO", badgeStyle: BTN_STYLE.PRIMARY, bigImg: true, prio: 5.8,
-        src: "Evade  ·  Hexagon Dev",
-        title: `${g.name} — Info Live & Event Aktif`,
-        summary: bullets.length ? bullets.join("\n") : cut(stripHtml(rawDesc), 340),
-        metaPill: `${fmtCompact(g.playing)} aktif`,
-        actionLabel: "Main Evade",
-        extraLinks: [
-          ["Gamepass", `${CFG.evade.url}#!/store`, "🎫"],
-          ["Evade Wiki", CFG.evade.wikiUrl, "📖"],
+        sid: sha1(`evade:live:${g.updated}:${new Date().toISOString().slice(0, 13)}`, 10),
+        cat: "evade",
+        tag: "LIVE INTEL",
+        headerBtns: [
+          colorBtn("Evade Live", BTN_STYLE.PRIMARY, "🎯", "ev_lv"),
+          colorBtn(`${fmtCompact(g.playing)} Aktif`, BTN_STYLE.SUCCESS, "👥", "ev_pl"),
+          likePct != null ? colorBtn(`${likePct}% Suka`, BTN_STYLE.PRIMARY, "⭐", "ev_rt") : null,
+        ].filter(Boolean),
+        prio: 9.8,
+        skipTranslate: false,
+        src: "Evade  ·  Hexagon Development Community",
+        title: `${g.name} — Ringkasan Detail & Event`,
+        summary: topBullets.length ? topBullets.join("\n") : cut(stripHtml(rawDesc), 320),
+        url: CFG.evade.url,
+        iconUrl: gameIcon,
+        bannerUrl: gameBanner,
+        ts: validIso(g.updated),
+        color: CFG.colors.evade,
+        customBullets: [
+          `» **Pemain Aktif:** ${fmtNum(g.playing)} · **Server Size:** ${g.maxPlayers || 15} pemain`,
+          `» **Visits / Favorit:** ${fmtCompact(g.visits)} visits · ${fmtCompact(g.favoritedCount)} favorit${likePct != null ? ` · ${likePct}% (${fmtCompact(up + down)} vote)` : ""}`,
+          `» **Update Terakhir:** <t:${unixOf(g.updated)}:f> (<t:${unixOf(g.updated)}:R>)`,
+        ].join("\n"),
+        customSections: [
+          {
+            buttons: [colorBtn(evSec.hasOfficial ? "📅 Event Aktif" : "📅 Info Event", evSec.hasOfficial ? BTN_STYLE.SUCCESS : BTN_STYLE.PRIMARY, "", "ev_es")],
+            header: "Jadwal Event & Update Evade",
+            body: evSec.body,
+          },
+          {
+            buttons: [colorBtn(`🎫 ${gpRes.passes.length} Gamepass`, BTN_STYLE.SUCCESS, "", "ev_gp"), colorBtn(`💰 ${gpSec.rangeText}`, BTN_STYLE.PRIMARY, "", "ev_gr")],
+            header: `Daftar Gamepass Utama (${gpSec.onSaleCount} On Sale)`,
+            body: gpSec.body,
+          },
         ],
-        url: CFG.evade.url, image: gameBanner || gameIcon, iconUrl: gameIcon,
-        ts: validIso(g.updated), color: CFG.colors.evade,
-        fields: [
-          { name: "Pemain Aktif", value: fmtNum(g.playing), inline: true },
-          { name: "Total Visits", value: fmtCompact(g.visits), inline: true },
-          { name: "Favorit", value: fmtCompact(g.favoritedCount), inline: true },
-          { name: "Server", value: `${g.maxPlayers || 15} pemain`, inline: true },
+        customLinks: [
+          ["Main Evade", CFG.evade.url, "🎯"],
+          ["Store / Gamepass", `${CFG.evade.url}#!/store`, "🎫"],
+          ["Evade Wiki", CFG.evade.wikiUrl, "📖"],
         ],
       });
     } else if (upd || ren || prev.dHash !== dHash || spike) {
-      const tag = ren ? "RENAME EVENT" : addedLines.length ? "CHANGELOG BARU" : upd ? "MAP UPDATE" : "PLAYER SPIKE";
-      const changelogText = addedLines.length
-        ? addedLines.slice(0, 7).map((l) => l.replace(/^[•\-*]\s*/, "")).join("\n")
-        : (bullets.length ? bullets.slice(0, 5).join("\n") : cut(stripHtml(rawDesc), 320));
+      const tag = ren ? "RENAME EVENT" : diff.added.length ? "CHANGELOG BARU" : upd ? "MAP UPDATE" : "PLAYER SPIKE";
+      const diffText = [
+        ...diff.added.slice(0, 6).map((l) => `» ➕ ${cut(l.replace(/^[•\-*]\s*/, ""), 140)}`),
+        ...diff.removed.slice(0, 3).map((l) => `» ➖ ~~${cut(l.replace(/^[•\-*]\s*/, ""), 110)}~~`),
+      ].join("\n");
       events.push({
         sid: sha1(`evade:upd:${g.updated}:${g.name}:${dHash}`, 10),
-        cat: "evade", tag, badgeStyle: BTN_STYLE.SUCCESS, bigImg: true, prio: 5.6, ping: CFG.pings.evade,
+        cat: "evade",
+        tag,
+        headerBtns: [
+          colorBtn("Evade Update", BTN_STYLE.DANGER, "🚨", "eu_t"),
+          colorBtn(tag, BTN_STYLE.SUCCESS, "⚡", "eu_s"),
+          colorBtn(`${fmtCompact(g.playing)} Aktif`, BTN_STYLE.PRIMARY, "👥", "eu_p"),
+        ],
+        prio: 9.6,
+        ping: CFG.pings.evade,
         src: "Evade  ·  Hexagon Dev",
-        title: ren ? `Evade Ganti Judul: ${g.name}` : addedLines.length ? `Update Changelog Evade (${addedLines.length} baris)` : `${g.name} Diperbarui`,
-        summary: changelogText,
-        metaPill: `${fmtCompact(g.playing)} aktif`,
-        actionLabel: "Main Evade",
-        extraLinks: [
-          ["Gamepass", `${CFG.evade.url}#!/store`, "🎫"],
-          ["Evade Wiki", CFG.evade.wikiUrl, "📖"],
-        ],
-        url: CFG.evade.url, image: gameBanner || gameIcon, iconUrl: gameIcon,
-        ts: validIso(g.updated), color: CFG.colors.evade,
-        fields: [
-          { name: "Pemain Aktif", value: fmtNum(g.playing), inline: true },
-          { name: "Visits", value: fmtCompact(g.visits), inline: true },
-          { name: "Favorit", value: fmtCompact(g.favoritedCount), inline: true },
-        ],
+        title: ren ? `Evade Ganti Judul: ${g.name}` : diff.added.length ? `Update Changelog Evade (+${diff.added.length} baris)` : `${g.name} Diperbarui`,
+        summary: diffText || cut(stripHtml(rawDesc), 320),
+        url: CFG.evade.url,
+        iconUrl: gameIcon,
+        bannerUrl: gameBanner,
+        ts: validIso(g.updated),
+        color: CFG.colors.evade,
+        customBullets: `» **Pemain Aktif:** ${fmtNum(g.playing)} · **Visits:** ${fmtCompact(g.visits)} · **Favorit:** ${fmtCompact(g.favoritedCount)}`,
+        customLinks: [["Main Evade", CFG.evade.url, "🎯"], ["Gamepass", `${CFG.evade.url}#!/store`, "🎫"]],
       });
     }
-  } else {
-    markHealth(state, report, "evade-game", "Evade Experience", "evade", false, 0, "Gagal fetch games API");
   }
 
-  // Gamepasses
-  if (gpRes.status === "fulfilled" && gpRes.value.ok) {
-    const gpJson = await gpRes.value.json().catch(() => ({}));
-    const passes = Array.isArray(gpJson?.gamePasses) ? gpJson.gamePasses : (Array.isArray(gpJson?.data) ? gpJson.data : []);
-    markHealth(state, report, "evade-passes", "Evade Gamepasses", "evade", true, passes.length);
+  // 2. Evade Gamepasses (perubahan real-time + sampel terbaru/limited)
+  const passAlerts = [];
+  for (const p of gpRes.passes) {
+    const dHash = sha1(`${p.name}|${p.desc}`, 10);
+    const prev = state.evade.passes[p.id];
+    state.evade.passes[p.id] = { name: p.name, price: p.price, sale: p.forSale, dHash };
 
-    const passEvents = [];
-    for (const p of passes) {
-      const id = String(p.id);
-      const name = String(p.displayName || p.name || `Gamepass #${id}`).trim();
-      const desc = cut(stripHtml(p.displayDescription || p.description || ""), 300);
-      const forSale = Boolean(p.isForSale);
-      const price = forSale ? (p.price ?? 0) : null;
-      const dHash = sha1(`${name}|${desc}`, 10);
-      const prev = state.evade.passes[id];
-      state.evade.passes[id] = { name, price, sale: forSale, dHash };
-      const isLimited = /limited|jan\.|feb\.|mar\.|apr\.|may|jun\.|jul\.|aug\.|sep\.|oct\.|nov\.|dec\.|event|winter|halloween|summer/i.test(`${name} ${desc}`);
-      const gpUrl = `https://www.roblox.com/game-pass/${id}`;
+    if (!prev) {
+      passAlerts.push({ p, tag: p.isLimited ? "LIMITED PASS" : "GAMEPASS BARU", style: p.isLimited ? BTN_STYLE.DANGER : BTN_STYLE.SUCCESS, sCh: false, pCh: false, prev: null });
+      continue;
+    }
+    const sCh = prev.sale !== p.forSale, pCh = prev.price !== p.price, tCh = prev.dHash !== dHash;
+    if (!sCh && !pCh && !tCh) continue;
+    const tag = sCh && p.forSale ? "PASS ON SALE" : sCh ? "PASS OFF SALE" : pCh ? "HARGA PASS" : "PASS UPDATE";
+    passAlerts.push({ p, tag, style: sCh && !p.forSale ? BTN_STYLE.DANGER : BTN_STYLE.SUCCESS, sCh, pCh, prev });
+  }
 
-      if (!prev) {
-        passEvents.push({
-          passId: id, sid: sha1(`evade:gp:${id}:new`, 10), cat: "evade",
-          tag: isLimited ? "LIMITED PASS" : "GAMEPASS BARU",
-          badgeStyle: isLimited ? BTN_STYLE.PRIMARY : BTN_STYLE.SUCCESS,
-          bigImg: false, prio: evInit ? 5.1 : 5.4,
-          src: "Evade  ·  Gamepass", title: name,
-          summary: desc || (forSale ? `Gamepass tersedia seharga ${fmtRobux(price)}.` : "Gamepass terdeteksi (Off Sale)."),
-          metaPill: forSale ? fmtRobux(price) : "Off Sale",
-          actionLabel: "Beli Gamepass",
-          extraLinks: [["Halaman Evade", CFG.evade.url, "🎯"]],
-          url: gpUrl, iconUrl: gameIcon, ts: new Date().toISOString(),
-          color: isLimited ? CFG.colors.leak : CFG.colors.evadePass,
-          fields: [
-            { name: "Status", value: forSale ? "On Sale" : "Off Sale", inline: true },
-            { name: "Harga", value: fmtRobux(price), inline: true },
-            { name: "Pass ID", value: id, inline: true },
-          ],
-        });
-        continue;
-      }
+  const pickedPasses = evInit
+    ? passAlerts.sort((a, b) => (b.p.isLimited ? 1 : 0) - (a.p.isLimited ? 1 : 0) || Number(b.p.id) - Number(a.p.id)).slice(0, 2)
+    : passAlerts.slice(0, 4);
 
-      const sCh = prev.sale !== forSale, pCh = prev.price !== price, tCh = prev.dHash !== dHash;
-      if (!sCh && !pCh && !tCh) continue;
-      const tag = sCh && forSale ? "PASS ON SALE" : sCh ? "PASS OFF SALE" : pCh ? "HARGA PASS" : "PASS UPDATE";
-      passEvents.push({
-        passId: id, sid: sha1(`evade:gp:${id}:${forSale}:${price}:${dHash}`, 10), cat: "evade", tag,
-        badgeStyle: sCh && !forSale ? BTN_STYLE.DANGER : BTN_STYLE.SUCCESS,
-        bigImg: false, prio: 5.3, src: "Evade  ·  Gamepass", title: `${tag}: ${name}`,
-        summary: desc || `${prev.sale ? "On Sale" : "Off Sale"} → ${forSale ? "On Sale" : "Off Sale"}`,
-        metaPill: forSale ? fmtRobux(price) : "Off Sale",
-        actionLabel: "Buka Gamepass",
-        extraLinks: [["Halaman Evade", CFG.evade.url, "🎯"]],
-        url: gpUrl, iconUrl: gameIcon, ts: new Date().toISOString(),
-        color: sCh && !forSale ? CFG.colors.offSale : CFG.colors.evadePass,
-        fields: [
-          { name: "Status", value: sCh ? `${prev.sale ? "On Sale" : "Off Sale"} → **${forSale ? "On Sale" : "Off Sale"}**` : (forSale ? "On Sale" : "Off Sale"), inline: true },
-          { name: "Harga", value: pCh ? `${fmtRobux(prev.price)} → **${fmtRobux(price)}**` : fmtRobux(price), inline: true },
-          { name: "Pass ID", value: id, inline: true },
+  for (const x of pickedPasses) {
+    const { p, tag, style, sCh, pCh, prev } = x;
+    events.push({
+      sid: sha1(`evade:gp:${p.id}:${p.forSale}:${p.price}:${tag}`, 10),
+      cat: "evade",
+      tag,
+      headerBtns: [
+        colorBtn("Gamepass", BTN_STYLE.PRIMARY, "🎫", `gp_c_${p.id}`),
+        colorBtn(tag, style, p.isLimited ? "✦" : "⚡", `gp_t_${p.id}`),
+        colorBtn(fmtRobux(p.price), p.forSale ? BTN_STYLE.SUCCESS : BTN_STYLE.DANGER, "💰", `gp_p_${p.id}`),
+      ],
+      prio: evInit ? 9.1 : 9.5,
+      src: "Evade  ·  Gamepass Store",
+      title: p.name,
+      summary: p.desc || (p.forSale ? `Tersedia di store Evade seharga ${fmtRobux(p.price)}.` : "Gamepass ini saat ini Off Sale."),
+      url: p.url,
+      iconUrl: p.icon || gameIcon,
+      ts: new Date().toISOString(),
+      color: p.forSale ? CFG.colors.evadePass : CFG.colors.offSale,
+      customBullets: [
+        `» **Status:** ${prev && sCh ? `${prev.sale ? "On Sale" : "Off Sale"} → **${p.forSale ? "On Sale" : "Off Sale"}**` : (p.forSale ? "On Sale" : "Off Sale")}`,
+        `» **Harga:** ${prev && pCh ? `${fmtRobux(prev.price)} → **${fmtRobux(p.price)}**` : fmtRobux(p.price)}`,
+        `» **Pass ID:** \`${p.id}\`${p.isLimited ? " · **Tipe:** Limited / Event" : ""}`,
+      ].join("\n"),
+      customLinks: [["Beli Gamepass", p.url, "🎫"], ["Halaman Evade", CFG.evade.url, "🎯"]],
+    });
+  }
+
+  // 3. Evade Event Badges / Quests
+  const badgeAlerts = [];
+  for (const b of bdRes.badges) {
+    const dHash = sha1(`${b.name}|${b.desc}`, 10);
+    const prev = state.evade.badges[b.id];
+    state.evade.badges[b.id] = { name: b.name, enabled: b.enabled, dHash };
+    if (!prev) {
+      badgeAlerts.push({ b, tag: "EVENT BADGE", style: BTN_STYLE.PRIMARY });
+      continue;
+    }
+    const enCh = !prev.enabled && b.enabled, tCh = prev.dHash !== dHash;
+    if (enCh || tCh) badgeAlerts.push({ b, tag: enCh ? "BADGE AKTIF" : "BADGE UPDATE", style: BTN_STYLE.SUCCESS });
+  }
+  const pickedBadges = evInit ? badgeAlerts.slice(0, 1) : badgeAlerts.slice(0, 3);
+  for (const { b, tag, style } of pickedBadges) {
+    events.push({
+      sid: sha1(`evade:bd:${b.id}:${b.enabled}:${tag}`, 10),
+      cat: "evade",
+      tag,
+      headerBtns: [
+        colorBtn("Badge Event", BTN_STYLE.PRIMARY, "🏆", `bd_c_${b.id}`),
+        colorBtn(b.enabled ? "Aktif" : "Hidden", b.enabled ? BTN_STYLE.SUCCESS : BTN_STYLE.DANGER, b.enabled ? "✅" : "⚠️", `bd_s_${b.id}`),
+      ],
+      prio: evInit ? 8.8 : 9.4,
+      src: "Evade  ·  Badge & Quest",
+      title: b.name,
+      summary: b.desc || "Pencapaian / quest event di Evade.",
+      url: b.url,
+      iconUrl: b.icon || gameIcon,
+      ts: b.updated,
+      color: CFG.colors.evadeBadge,
+      customBullets: [
+        `» **Won Ever:** ${fmtNum(b.awardedCount)} pemain · **Kemarin:** ${fmtNum(b.pastDayAwardedCount)}`,
+        `» **Win Rate:** ${b.winRate != null ? `${b.winRate}%` : "—"} · **Badge ID:** \`${b.id}\``,
+      ].join("\n"),
+      customLinks: [["Lihat Badge", b.url, "🏆"], ["Halaman Evade", CFG.evade.url, "🎯"]],
+    });
+  }
+
+  // 4. Evade Official Virtual Events baru
+  for (const ev of evRes.events) {
+    const sig = sha1(`${ev.title}|${ev.startUtc}|${ev.endUtc}|${ev.status}`, 10);
+    const prev = state.evade.events[ev.id];
+    state.evade.events[ev.id] = { sig, title: ev.title };
+    if ((!prev && !evInit) || (prev && prev.sig !== sig)) {
+      const startTs = ev.startUtc ? unixOf(ev.startUtc) : null;
+      const endTs = ev.endUtc ? unixOf(ev.endUtc) : null;
+      events.push({
+        sid: sha1(`evade:vev:${ev.id}:${sig}`, 10),
+        cat: "evade",
+        tag: !prev ? "EVENT BARU" : "EVENT UPDATE",
+        headerBtns: [
+          colorBtn("Evade Event", BTN_STYLE.DANGER, "📅", `evv_c_${ev.id}`),
+          colorBtn(!prev ? "Baru" : "Update", BTN_STYLE.SUCCESS, "✨", `evv_s_${ev.id}`),
         ],
+        prio: 9.7,
+        src: "Evade  ·  Roblox Virtual Event",
+        title: ev.title,
+        summary: ev.desc || ev.subtitle || "Event resmi di Evade.",
+        url: CFG.evade.url,
+        iconUrl: gameIcon,
+        bannerUrl: gameBanner,
+        ts: ev.startUtc || new Date().toISOString(),
+        color: CFG.colors.evadeEvent,
+        customBullets: [
+          startTs ? `» **Mulai:** <t:${startTs}:F> (<t:${startTs}:R>)` : "",
+          endTs ? `» **Selesai:** <t:${endTs}:F> (<t:${endTs}:R>)` : "",
+          ev.rsvp > 0 ? `» **Minat (RSVP):** ${fmtNum(ev.rsvp)} pemain` : "",
+        ].filter(Boolean).join("\n"),
+        customLinks: [["Main Evade", CFG.evade.url, "🎯"], ["Evade Wiki", CFG.evade.wikiUrl, "📖"]],
       });
     }
-
-    const pickedPasses = evInit
-      ? passEvents.sort((a, b) => (b.tag === "LIMITED PASS" ? 1 : 0) - (a.tag === "LIMITED PASS" ? 1 : 0) || Number(b.passId) - Number(a.passId)).slice(0, 2)
-      : passEvents;
-    if (pickedPasses.length) {
-      const gpTh = await http(`https://thumbnails.roblox.com/v1/game-passes?gamePassIds=${pickedPasses.map((x) => x.passId).join(",")}&size=150x150&format=Png`, {}, 1, CFG.enrichTimeout)
-        .then((r) => (r.ok ? r.json() : null)).catch(() => null);
-      const gpImgMap = new Map((gpTh?.data || []).map((d) => [String(d.targetId), d.imageUrl]));
-      for (const pe of pickedPasses) { pe.image = gpImgMap.get(pe.passId) || gameIcon; events.push(pe); }
-    }
-  } else {
-    markHealth(state, report, "evade-passes", "Evade Gamepasses", "evade", false, 0, "Gagal fetch game-passes API");
   }
 
-  // Badges / Event Quests
-  if (bdRes.status === "fulfilled" && bdRes.value.ok) {
-    const bdJson = await bdRes.value.json().catch(() => ({}));
-    const badges = Array.isArray(bdJson?.data) ? bdJson.data : [];
-    markHealth(state, report, "evade-badges", "Evade Badges & Event", "evade", true, badges.length);
-
-    const badgeEvents = [];
-    for (const b of badges) {
-      const id = String(b.id);
-      const name = String(b.displayName || b.name || `Badge #${id}`).trim();
-      const desc = cut(stripHtml(b.displayDescription || b.description || ""), 280);
-      const enabled = Boolean(b.enabled);
-      const dHash = sha1(`${name}|${desc}`, 10);
-      const prev = state.evade.badges[id];
-      state.evade.badges[id] = { name, enabled, dHash };
-      const st = b.statistics || {};
-      const winPct = typeof st.winRatePercentage === "number" ? `${(st.winRatePercentage * 100).toFixed(1)}%` : "—";
-      const bdUrl = `https://www.roblox.com/badges/${id}`;
-
-      if (!prev) {
-        badgeEvents.push({
-          badgeId: id, sid: sha1(`evade:bd:${id}:new`, 10), cat: "evade", tag: "EVENT BADGE",
-          badgeStyle: BTN_STYLE.PRIMARY, bigImg: false, prio: evInit ? 4.9 : 5.3,
-          src: "Evade  ·  Badge / Quest", title: name,
-          summary: desc || "Badge / quest event baru di Evade.",
-          metaPill: enabled ? "Aktif" : "Hidden",
-          actionLabel: "Lihat Badge", extraLinks: [["Halaman Evade", CFG.evade.url, "🎯"]],
-          url: bdUrl, iconUrl: gameIcon, ts: validIso(b.created || b.updated), color: CFG.colors.evadeBadge,
-          fields: [
-            { name: "Won Ever", value: fmtNum(st.awardedCount || 0), inline: true },
-            { name: "Kemarin", value: fmtNum(st.pastDayAwardedCount || 0), inline: true },
-            { name: "Win Rate", value: winPct, inline: true },
-          ],
-        });
-        continue;
-      }
-
-      const enCh = !prev.enabled && enabled, tCh = prev.dHash !== dHash;
-      if (!enCh && !tCh) continue;
-      badgeEvents.push({
-        badgeId: id, sid: sha1(`evade:bd:${id}:${enabled}:${dHash}`, 10), cat: "evade",
-        tag: enCh ? "BADGE AKTIF" : "BADGE UPDATE", badgeStyle: BTN_STYLE.SUCCESS,
-        bigImg: false, prio: 5.1, src: "Evade  ·  Badge / Quest",
-        title: enCh ? `Badge Event Aktif: ${name}` : `Badge Update: ${name}`,
-        summary: desc || "Detail badge event Evade diperbarui.",
-        metaPill: enabled ? "Aktif" : "Nonaktif",
-        actionLabel: "Lihat Badge", extraLinks: [["Halaman Evade", CFG.evade.url, "🎯"]],
-        url: bdUrl, iconUrl: gameIcon, ts: validIso(b.updated), color: CFG.colors.evadeBadge,
-        fields: [
-          { name: "Won Ever", value: fmtNum(st.awardedCount || 0), inline: true },
-          { name: "Kemarin", value: fmtNum(st.pastDayAwardedCount || 0), inline: true },
-          { name: "Win Rate", value: winPct, inline: true },
-        ],
-      });
-    }
-
-    const pickedBadges = evInit ? badgeEvents.slice(0, 1) : badgeEvents.slice(0, 5);
-    if (pickedBadges.length) {
-      const bdTh = await http(`https://thumbnails.roblox.com/v1/badges/icons?badgeIds=${pickedBadges.map((x) => x.badgeId).join(",")}&size=150x150&format=Png`, {}, 1, CFG.enrichTimeout)
-        .then((r) => (r.ok ? r.json() : null)).catch(() => null);
-      const bdImgMap = new Map((bdTh?.data || []).map((d) => [String(d.targetId), d.imageUrl]));
-      for (const be of pickedBadges) { be.image = bdImgMap.get(be.badgeId) || gameIcon; events.push(be); }
-    }
-  } else {
-    markHealth(state, report, "evade-badges", "Evade Badges & Event", "evade", false, 0, "Gagal fetch badges API");
-  }
-
-  // Sub-Places
-  if (plRes.status === "fulfilled" && plRes.value.ok) {
-    const places = (await plRes.value.json().catch(() => ({})))?.data || [];
-    markHealth(state, report, "evade-places", "Evade Sub-Places", "evade", true, places.length);
-    for (const pl of places) {
+  // 5. Sub-Places & Store Products (bila tersedia)
+  if (plRes.ok) {
+    for (const pl of (plRes.data?.data || [])) {
       const id = String(pl.id), name = String(pl.name || `Place #${id}`).trim();
       const prev = state.evade.places[id];
       state.evade.places[id] = { name };
       if (!prev && !evInit && Number(id) !== pid) {
         events.push({
-          sid: sha1(`evade:pl:${id}`, 10), cat: "evade", tag: "SUB-PLACE BARU", badgeStyle: BTN_STYLE.PRIMARY,
-          bigImg: false, prio: 5.0, src: "Evade  ·  Universe Place",
-          title: `Sub-Place Baru: ${name}`,
+          sid: sha1(`evade:pl:${id}`, 10), cat: "evade", tag: "SUB-PLACE",
+          headerBtns: [colorBtn("Evade Place", BTN_STYLE.PRIMARY, "📍", `pl_c_${id}`), colorBtn("Baru", BTN_STYLE.SUCCESS, "✨", `pl_n_${id}`)],
+          prio: 9.0, src: "Evade  ·  Sub-Place", title: `Sub-Place Baru: ${name}`,
           summary: cut(stripHtml(pl.description || "Lobby / mode baru ditambahkan ke universe Evade."), 240),
-          metaPill: `Place ${id}`, actionLabel: "Buka Place", extraLinks: [["Evade Utama", CFG.evade.url, "🎯"]],
-          url: `https://www.roblox.com/games/${id}`, image: gameIcon, iconUrl: gameIcon,
-          ts: new Date().toISOString(), color: CFG.colors.evade,
+          url: `https://www.roblox.com/games/${id}`, iconUrl: gameIcon, ts: new Date().toISOString(), color: CFG.colors.evade,
+          customLinks: [["Buka Place", `https://www.roblox.com/games/${id}`, "📍"], ["Evade Utama", CFG.evade.url, "🎯"]],
         });
       }
     }
-  } else {
-    markHealth(state, report, "evade-places", "Evade Sub-Places", "evade", false, 0, "Gagal fetch universe places");
   }
 
-  // Store / Dev Products
-  if (stRes.status === "fulfilled" && stRes.value.ok) {
-    const stJson = await stRes.value.json().catch(() => ({}));
-    const products = Array.isArray(stJson) ? stJson : (Array.isArray(stJson?.products) ? stJson.products : (Array.isArray(stJson?.data) ? stJson.data : []));
-    markHealth(state, report, "evade-store", "Evade Dev Products", "evade", true, products.length);
-    for (const pr of products) {
+  if (stRes.ok) {
+    const prods = Array.isArray(stRes.data) ? stRes.data : (stRes.data?.products || stRes.data?.data || []);
+    for (const pr of prods) {
       const id = String(pr.ProductId || pr.productId || pr.id || "");
       if (!id) continue;
       const name = String(pr.Name || pr.name || `Product #${id}`).trim();
@@ -1188,17 +1626,13 @@ async function collectEvade(state, firstRun, report) {
       state.evade.products[id] = { name, price };
       if ((!prev && !evInit) || (prev && prev.price !== price)) {
         events.push({
-          sid: sha1(`evade:pr:${id}:${price}`, 10), cat: "evade",
-          tag: !prev ? "DEV PRODUCT" : "HARGA ITEM", badgeStyle: BTN_STYLE.SUCCESS,
-          bigImg: false, prio: 4.7, src: "Evade  ·  In-Game Store",
-          title: !prev ? `Item Store Baru: ${name}` : `Perubahan Harga: ${name}`,
+          sid: sha1(`evade:pr:${id}:${price}`, 10), cat: "evade", tag: !prev ? "DEV PRODUCT" : "HARGA ITEM",
+          headerBtns: [colorBtn("Store Evade", BTN_STYLE.PRIMARY, "🛒", `pr_c_${id}`), colorBtn(fmtRobux(price), BTN_STYLE.SUCCESS, "💰", `pr_p_${id}`)],
+          prio: 8.9, src: "Evade  ·  In-Game Store", title: !prev ? `Item Store Baru: ${name}` : `Perubahan Harga: ${name}`,
           summary: cut(stripHtml(pr.Description || pr.description || "Item toko dalam game Evade."), 240),
-          metaPill: fmtRobux(price), actionLabel: "Main Evade", url: CFG.evade.url,
-          image: gameIcon, iconUrl: gameIcon, ts: new Date().toISOString(), color: CFG.colors.evade,
-          fields: [
-            { name: "Harga", value: prev && prev.price !== price ? `${fmtRobux(prev.price)} → **${fmtRobux(price)}**` : fmtRobux(price), inline: true },
-            { name: "Product ID", value: id, inline: true },
-          ],
+          url: CFG.evade.url, iconUrl: gameIcon, ts: new Date().toISOString(), color: CFG.colors.evadePass,
+          customBullets: `» **Harga:** ${prev && prev.price !== price ? `${fmtRobux(prev.price)} → **${fmtRobux(price)}**` : fmtRobux(price)} · **ID:** \`${id}\``,
+          customLinks: [["Main Evade", CFG.evade.url, "🎯"]],
         });
       }
     }
@@ -1209,8 +1643,57 @@ async function collectEvade(state, firstRun, report) {
 }
 
 // ============================================================
-// COLLECTOR 3+: ROBLOX GLOBAL UPDATES
+// COLLECTORS 3+: ROBLOX GLOBAL UPDATES
 // ============================================================
+async function collectStatus(state, firstRun, report) {
+  try {
+    const r = await http(CFG.statusApi, { headers: { Accept: "application/json" } }, 1);
+    if (!r.ok) throw new Error(`HTTP ${r.status}`);
+    const data = await r.json();
+    const overall = data?.result?.status_overall;
+    if (!overall) throw new Error("Format invalid");
+    const code = Number(overall.status_code || 100);
+    const label = overall.status || "Operational";
+    const incidents = Array.isArray(data?.result?.incidents) ? data.result.incidents : [];
+    const activeIds = incidents.map((i) => i._id || i.name).filter(Boolean);
+    const allComps = Array.isArray(data?.result?.status) ? data.result.status : [];
+    const impacted = allComps.filter((c) => Number(c.status_code) !== 100);
+    markHealth(state, report, "rbx-status", "Roblox Status", "status", true, 1);
+
+    const prev = state.status;
+    state.status = { code, label, activeIds, at: new Date().toISOString() };
+    const newInc = activeIds.filter((id) => !(prev?.activeIds || []).includes(id));
+
+    if (!firstRun && prev && prev.code === code && !newInc.length) return [];
+    const isDown = code >= 300;
+    const recovered = prev && prev.code >= 300 && code === 100;
+    const latestInc = incidents[0];
+    const compLines = allComps.slice(0, 8).map((c) => `» **${c.name}** — ${Number(c.status_code) === 100 ? "✅ Normal" : `⚠️ ${c.status}`}`);
+
+    return [{
+      sid: sha1(`st:${code}:${activeIds.join(",")}:${new Date().toISOString().slice(0, 13)}`, 10),
+      cat: "status",
+      tag: recovered ? "PULIH" : isDown ? "GANGGUAN" : code === 200 ? "MAINTENANCE" : "NORMAL",
+      headerBtns: [
+        colorBtn("Status", BTN_STYLE.PRIMARY, "📡", "st_c"),
+        colorBtn(recovered ? "Pulih" : isDown ? "Gangguan" : label, isDown ? BTN_STYLE.DANGER : BTN_STYLE.SUCCESS, isDown ? "🚨" : "✅", "st_l"),
+        colorBtn(`${allComps.length - impacted.length}/${allComps.length} OK`, impacted.length ? BTN_STYLE.DANGER : BTN_STYLE.SUCCESS, "⚡", "st_n"),
+      ],
+      prio: isDown ? 9.9 : recovered ? 9.2 : 6.0,
+      ping: isDown ? CFG.pings.outage : "",
+      src: "Roblox Official Status",
+      title: recovered ? "Semua Sistem Roblox Kembali Normal" : latestInc?.name || `Status Roblox: ${label}`,
+      summary: cut(stripHtml(latestInc?.messages?.[0]?.details || `Monitoring resmi layanan Roblox saat ini berstatus **${label}**.`), 320),
+      url: "https://status.roblox.com/",
+      iconUrl: fav("https://status.roblox.com"),
+      ts: new Date().toISOString(),
+      color: isDown ? CFG.colors.statusDown : code === 200 ? CFG.colors.statusWarn : CFG.colors.statusOk,
+      customSections: compLines.length ? [{ header: "Status Per Layanan", body: compLines.join("\n") }] : [],
+      customLinks: [["Status Resmi", "https://status.roblox.com/", "📡"]],
+    }];
+  } catch (e) { markHealth(state, report, "rbx-status", "Roblox Status", "status", false, 0, e.message); return []; }
+}
+
 async function collectCatalog(state, firstRun, report) {
   const map = new Map();
   const feedResults = await pMap(CFG.catalogFeeds, 4, async ([key, label, url, feedPrio]) => {
@@ -1266,9 +1749,9 @@ async function collectCatalog(state, firstRun, report) {
       events.push({
         sid: sha1(`kat:${key}:new`, 10), cat: "katalog", tag,
         badgeStyle: isFree || isLimited ? BTN_STYLE.SUCCESS : BTN_STYLE.PRIMARY,
-        bigImg: false, prio: (isFree ? 3.8 : isLimited ? 3.5 : 2.1) + 1.0,
+        prio: (isFree ? 3.8 : isLimited ? 3.5 : 2.1) + 1.0,
         itemKey: key, src: it._src, title: it.name, summary: it.description || "",
-        metaPill: forSale ? fmtRobux(price) : "Off Sale", actionLabel: "Lihat Katalog",
+        metaPill: fmtRobux(price), actionLabel: "Lihat Katalog",
         url, ts: new Date().toISOString(),
         color: isFree || isLimited ? CFG.colors.katalog : forSale ? CFG.colors.base : CFG.colors.offSale,
         _enrich: { type: "mp", item: it, prev: null, url },
@@ -1278,61 +1761,19 @@ async function collectCatalog(state, firstRun, report) {
 
     const sCh = prev.status !== status, pCh = prev.price !== price, lCh = JSON.stringify(prev.restr || []) !== JSON.stringify(restr), stCh = rem != null && prev.rem != null && prev.rem !== rem;
     if (!sCh && !pCh && !lCh && !stCh) continue;
-    const tag = sCh && status === "On Sale" ? "ON SALE" : sCh ? "OFF SALE" : pCh && prev.price != null && price != null ? (price < prev.price ? "HARGA TURUN" : "HARGA NAIK") : lCh ? "LIMITED UPDATE" : "STOK";
+    const tag = sCh && status === "On Sale" ? "ON SALE" : sCh ? "OFF SALE" : pCh && prev.price != null && price != null ? (price < prev.price ? "HARGA TURUN" : "HARGA NAIK") : lCh ? "LIMITED UPD" : "STOK";
     events.push({
       sid: sha1(`kat:${key}:${status}:${price}:${rem}`, 10), cat: "katalog", tag,
-      badgeStyle: tag === "OFF SALE" ? BTN_STYLE.DANGER : BTN_STYLE.SUCCESS,
-      bigImg: false, prio: (sCh || lCh ? 4.2 : 3.2) + 1.2,
+      badgeStyle: tag === "OFF SALE" || tag === "HARGA NAIK" ? BTN_STYLE.DANGER : BTN_STYLE.SUCCESS,
+      prio: (sCh || lCh ? 4.2 : 3.2) + 1.2,
       itemKey: key, src: it._src, title: it.name, ping: tag === "ON SALE" ? CFG.pings.onSale : "",
-      summary: "", metaPill: forSale ? fmtRobux(price) : "Off Sale", actionLabel: "Lihat Katalog",
+      summary: "", metaPill: fmtRobux(price), actionLabel: "Lihat Katalog",
       url, ts: new Date().toISOString(),
       color: tag === "ON SALE" || tag === "HARGA TURUN" ? CFG.colors.priceDown : tag === "OFF SALE" ? CFG.colors.offSale : CFG.colors.priceUp,
       _enrich: { type: "mp", item: it, prev, url, sCh, pCh, lCh, stCh },
     });
   }
   return events;
-}
-
-async function collectStatus(state, firstRun, report) {
-  try {
-    const r = await http(CFG.statusApi, { headers: { Accept: "application/json" } }, 1);
-    if (!r.ok) throw new Error(`HTTP ${r.status}`);
-    const data = await r.json();
-    const overall = data?.result?.status_overall;
-    if (!overall) throw new Error("Format invalid");
-    const code = Number(overall.status_code || 100);
-    const label = overall.status || "Operational";
-    const incidents = Array.isArray(data?.result?.incidents) ? data.result.incidents : [];
-    const activeIds = incidents.map((i) => i._id || i.name).filter(Boolean);
-    const components = (data?.result?.status || []).filter((c) => Number(c.status_code) !== 100).map((c) => `${c.name} — ${c.status}`);
-    markHealth(state, report, "rbx-status", "Roblox Status", "status", true, 1);
-
-    const prev = state.status;
-    state.status = { code, label, activeIds, at: new Date().toISOString() };
-    const newInc = activeIds.filter((id) => !(prev?.activeIds || []).includes(id));
-
-    if (!firstRun && prev && prev.code === code && !newInc.length) return [];
-    if (firstRun && code === 100 && !incidents.length) return [];
-
-    const isDown = code >= 300;
-    const recovered = prev && prev.code >= 300 && code === 100;
-    const latestInc = incidents[0];
-    return [{
-      sid: sha1(`st:${code}:${activeIds.join(",")}:${Date.now()}`, 10),
-      cat: "status",
-      tag: recovered ? "PULIH" : isDown ? "GANGGUAN" : code === 200 ? "MAINTENANCE" : "NORMAL",
-      badgeStyle: isDown ? BTN_STYLE.DANGER : recovered || code === 100 ? BTN_STYLE.SUCCESS : BTN_STYLE.PRIMARY,
-      metaPill: label, actionLabel: "Cek Status", prio: isDown ? 6.0 : recovered ? 5.0 : 2.0,
-      ping: isDown ? CFG.pings.outage : "", src: "Roblox Status",
-      title: recovered ? "Semua sistem Roblox kembali normal" : latestInc?.name || `Status Roblox: ${label}`,
-      summary: cut(stripHtml(latestInc?.messages?.[0]?.details || (components.length ? components.join("\n") : `Status platform: ${label}`)), 360),
-      url: "https://status.roblox.com/", ts: new Date().toISOString(),
-      color: recovered || code === 100 ? CFG.colors.statusOk : code >= 400 ? CFG.colors.statusDown : CFG.colors.statusWarn,
-      fields: components.length
-        ? [{ name: "Terdampak", value: cut(components.join(", "), 240), inline: false }]
-        : [{ name: "Status", value: label, inline: true }],
-    }];
-  } catch (e) { markHealth(state, report, "rbx-status", "Roblox Status", "status", false, 0, e.message); return []; }
 }
 
 async function collectMaps(state, firstRun, report) {
@@ -1346,45 +1787,33 @@ async function collectMaps(state, firstRun, report) {
     if (d?.universeId) { state.p2u[pid] = d.universeId; uIds.push(d.universeId); }
   });
   if (!uIds.length) return [];
-
-  try {
-    const uniq = [...new Set(uIds)].slice(0, 40).join(",");
-    const [gRes, thRes, icRes] = await Promise.allSettled([
-      http(`https://games.roblox.com/v1/games?universeIds=${uniq}`).then((r) => r.json()),
-      http(`https://thumbnails.roblox.com/v1/games/multiget/thumbnails?universeIds=${uniq}&size=768x432&format=Png&countPerUniverse=1`).then((r) => r.json()),
-      http(`https://thumbnails.roblox.com/v1/games/icons?universeIds=${uniq}&size=256x256&format=Png&isCircular=false`).then((r) => r.json()),
-    ]);
-    const games = gRes.status === "fulfilled" ? (gRes.value?.data || []) : [];
-    const th = new Map(), ic = new Map();
-    if (thRes.status === "fulfilled") (thRes.value?.data || []).forEach((d) => d?.thumbnails?.[0]?.imageUrl && th.set(d.universeId, d.thumbnails[0].imageUrl));
-    if (icRes.status === "fulfilled") (icRes.value?.data || []).forEach((d) => d?.imageUrl && ic.set(d.targetId, d.imageUrl));
-    markHealth(state, report, "tracked-maps", "Tracked Maps", "map", true, games.length);
-
-    const events = [];
-    for (const g of games) {
-      const prev = state.maps[g.id];
-      const dHash = sha1(g.description || "", 10);
-      const spike = prev && g.playing - prev.playing >= CFG.mapSpikeMin && prev.playing > 0 && ((g.playing - prev.playing) / prev.playing) * 100 >= CFG.mapSpikePct;
-      const upd = prev && prev.updated !== g.updated, ren = prev && prev.name !== g.name;
-      state.maps[g.id] = { name: g.name, updated: g.updated, dHash, playing: g.playing || 0 };
-      if (prev && !upd && !ren && prev.dHash === dHash && !spike) continue;
-      const tag = !prev || firstRun ? "MAP" : ren ? "RENAME" : upd ? "MAP UPDATE" : spike ? "SPIKE" : "DESC UPDATE";
-      const url = `https://www.roblox.com/games/${g.rootPlaceId}`;
-      events.push({
-        sid: sha1(`map:${g.id}:${g.updated}:${g.name}:${dHash}`, 10), cat: "map", tag, bigImg: true,
-        metaPill: `${fmtCompact(g.playing)} aktif`, actionLabel: "Buka Map",
-        prio: (upd || ren ? 4.0 : 2.6) + recencyBoost(g.updated),
-        src: g.creator?.name || "Tracked Map", title: g.name, summary: cut(stripHtml(g.description || ""), 280),
-        url, image: th.get(g.id) || ic.get(g.id), ts: validIso(g.updated), color: CFG.colors.map,
-        fields: [
-          { name: "Aktif", value: fmtNum(g.playing), inline: true },
-          { name: "Visits", value: fmtCompact(g.visits), inline: true },
-          { name: "Favorit", value: fmtCompact(g.favoritedCount), inline: true },
-        ],
-      });
-    }
-    return events;
-  } catch (e) { markHealth(state, report, "tracked-maps", "Tracked Maps", "map", false, 0, e.message); return []; }
+  const meta = await fetchUniverseMeta(uIds);
+  markHealth(state, report, "tracked-maps", "Tracked Maps", "map", true, meta.games.size);
+  const events = [];
+  for (const g of meta.games.values()) {
+    const prev = state.maps[g.id];
+    const dHash = sha1(g.description || "", 10);
+    const spike = prev && g.playing - prev.playing >= CFG.mapSpikeMin && prev.playing > 0 && ((g.playing - prev.playing) / prev.playing) * 100 >= CFG.mapSpikePct;
+    const upd = prev && prev.updated !== g.updated, ren = prev && prev.name !== g.name;
+    state.maps[g.id] = { name: g.name, updated: g.updated, dHash, playing: g.playing || 0 };
+    if (prev && !upd && !ren && prev.dHash === dHash && !spike) continue;
+    const tag = !prev || firstRun ? "MAP" : ren ? "RENAME" : upd ? "MAP UPDATE" : spike ? "SPIKE" : "DESC UPDATE";
+    const url = `https://www.roblox.com/games/${g.rootPlaceId}`;
+    events.push({
+      sid: sha1(`map:${g.id}:${g.updated}:${g.name}:${dHash}`, 10), cat: "map", tag,
+      metaPill: `${fmtCompact(g.playing)} Aktif`, actionLabel: "Buka Map",
+      prio: (upd || ren ? 4.0 : 2.6) + recencyBoost(g.updated),
+      src: g.creator?.name || "Tracked Map", title: g.name, summary: cut(stripHtml(g.description || ""), 280),
+      url, iconUrl: meta.icons.get(String(g.id)) || fav(url), bannerUrl: meta.banners.get(String(g.id)) || null,
+      ts: validIso(g.updated), color: CFG.colors.map,
+      fields: [
+        { name: "Aktif", value: fmtNum(g.playing) },
+        { name: "Visits", value: fmtCompact(g.visits) },
+        { name: "Favorit", value: fmtCompact(g.favoritedCount) },
+      ],
+    });
+  }
+  return events;
 }
 
 async function collectDevForum(state, firstRun, report) {
@@ -1412,11 +1841,11 @@ async function collectDevForum(state, firstRun, report) {
         const link = `https://devforum.roblox.com/t/${t.slug}/${t.id}`;
         evs.push({
           sid: sha1(hash, 10), cat: cls.cat === "leak" || cls.cat === "katalog" ? cls.cat : "developer",
-          tag: cls.tag, bigImg: true, prio: cls.prio + recencyBoost(iso) + (key === "df-announce" ? 0.8 : 0),
+          tag: cls.tag, prio: cls.prio + recencyBoost(iso) + (key === "df-announce" ? 0.9 : 0),
           src: label, title, ping: cls.cat === "leak" ? CFG.pings.leak : "", summary: "", actionLabel: "Buka DevForum",
-          url: link, image: safeImg(t.image_url, "https://devforum.roblox.com"), ts: iso,
+          url: link, bannerUrl: safeImg(t.image_url, "https://devforum.roblox.com"), iconUrl: fav(link), ts: iso,
           color: CAT[cls.cat === "leak" || cls.cat === "katalog" ? cls.cat : "developer"].color,
-          fields: [{ name: "Stats", value: `${t.views ?? 0} views · ${t.reply_count ?? 0} balasan · ${t.like_count ?? 0} suka`, inline: false }],
+          fields: [{ name: "Statistik", value: `${fmtNum(t.views)} views · ${fmtNum(t.reply_count)} balasan · ${fmtNum(t.like_count)} suka` }],
           _enrich: { type: "df", id: t.id },
         });
       }
@@ -1447,25 +1876,26 @@ async function collectGitHubAndClient(state, firstRun, report) {
           const msg = String(x.commit?.message || "").split("\n")[0];
           const iso = validIso(x.commit?.author?.date);
           evs.push({
-            sid: sha1(hash, 10), cat, tag: key === "gh-fflag" ? "FFLAG" : cat === "engine" ? "ENGINE" : "DOCS", bigImg: true,
+            sid: sha1(hash, 10), cat, tag: key === "gh-fflag" ? "FFLAG" : cat === "engine" ? "ENGINE" : "DOCS",
             metaPill: x.sha.slice(0, 7), actionLabel: "Lihat Commit",
             prio: (/version|api|fflag|flag|deploy/i.test(msg) ? 2.9 : 1.7) + recencyBoost(iso),
             src: label, title: cut(msg, 180), summary: cut(x.commit?.message || "", 240),
-            url: x.html_url, image: `https://opengraph.githubassets.com/1/${repo}/commit/${x.sha}`,
-            ts: iso, color: CAT[cat].color, fields: [{ name: "Commit", value: `\`${x.sha.slice(0, 7)}\``, inline: true }],
+            url: x.html_url, bannerUrl: `https://opengraph.githubassets.com/1/${repo}/commit/${x.sha}`, iconUrl: fav("https://github.com"),
+            ts: iso, color: CAT[cat].color, fields: [{ name: "Commit", value: `\`${x.sha.slice(0, 7)}\`` }],
             _enrich: { type: "gh", repo, sha: x.sha },
           });
         } else {
           const iso = validIso(x.published_at);
+          const dl = (x.assets || []).slice(0, 3).map((a) => `[${a.name}](${mdUrl(a.browser_download_url)}) (${fmtBytes(a.size)})`).join(" · ");
           evs.push({
-            sid: sha1(hash, 10), cat, tag: "RELEASE", badgeStyle: BTN_STYLE.PRIMARY, bigImg: true,
-            metaPill: x.tag_name, actionLabel: "Buka Release", prio: 2.7 + recencyBoost(iso),
+            sid: sha1(hash, 10), cat, tag: "RELEASE", badgeStyle: BTN_STYLE.SUCCESS,
+            metaPill: x.tag_name, actionLabel: "Buka Release", prio: 2.9 + recencyBoost(iso),
             src: label, title: `${label} ${x.name || x.tag_name}`, summary: cut(stripHtml(x.body || ""), 320),
-            url: x.html_url, image: `https://opengraph.githubassets.com/1/${repo}/releases/tag/${encodeURIComponent(x.tag_name)}`,
+            url: x.html_url, bannerUrl: `https://opengraph.githubassets.com/1/${repo}/releases/tag/${encodeURIComponent(x.tag_name)}`, iconUrl: fav("https://github.com"),
             ts: iso, color: CAT[cat].color,
             fields: [
-              { name: "Versi", value: x.tag_name, inline: true },
-              { name: "Tipe", value: x.prerelease ? "Pre-release" : "Stabil", inline: true },
+              { name: "Versi", value: `${x.tag_name} (${x.prerelease ? "Pre-release" : "Stabil"})` },
+              ...(dl ? [{ name: "Download", value: dl }] : []),
             ],
           });
         }
@@ -1486,13 +1916,14 @@ async function collectGitHubAndClient(state, firstRun, report) {
       if (prev && prev.upload === d.clientVersionUpload) return [];
       return [{
         sid: sha1(`${key}:${d.clientVersionUpload}`, 10), cat: "engine", tag: "CLIENT BUILD", badgeStyle: BTN_STYLE.PRIMARY,
-        bigImg: false, metaPill: d.version, actionLabel: "Release Notes", prio: 4.1, src: "Roblox CDN",
+        metaPill: d.version, actionLabel: "Release Notes", prio: 4.5, src: "Roblox CDN",
         title: `${label} — ${d.version}`,
-        summary: prev ? `Diperbarui dari ${prev.ver} ke ${d.version}.` : `Build aktif saat ini: ${d.version}.`,
-        url: "https://devforum.roblox.com/c/updates/release-notes/62", ts: new Date().toISOString(), color: CFG.colors.engine,
+        summary: prev ? `Diperbarui dari \`${prev.ver}\` ke **\`${d.version}\`**.` : `Build aktif saat ini: **\`${d.version}\`**.`,
+        url: "https://devforum.roblox.com/c/updates/release-notes/62", iconUrl: fav("https://www.roblox.com"),
+        ts: new Date().toISOString(), color: CFG.colors.engine,
         fields: [
-          { name: "Upload GUID", value: `\`${d.clientVersionUpload}\``, inline: false },
-          { name: "Bootstrapper", value: d.bootstrapperVersion || "—", inline: true },
+          { name: "Upload GUID", value: `\`${d.clientVersionUpload}\`` },
+          { name: "Bootstrapper", value: d.bootstrapperVersion || "—" },
         ],
       }];
     } catch (e) { markHealth(state, report, key, label, "engine", false, 0, e.message); return []; }
@@ -1532,12 +1963,12 @@ async function collectRss(state, firstRun, report) {
             : classify(`${e.title} ${e.summary}`, cat);
 
         evs.push({
-          sid: sha1(hash, 10), cat: cls.cat, tag: cls.tag, bigImg: true,
+          sid: sha1(hash, 10), cat: cls.cat, tag: cls.tag,
           actionLabel: cat === "evade" ? "Info Evade" : "Baca Sumber",
           prio: cls.prio + recencyBoost(e.pubDate) + (e.image ? 0.3 : 0) + (key === "gn-newsroom" || key === "rss-blog" ? 0.7 : 0),
           src: e.source || label, title: e.title, ping: cls.cat === "leak" ? CFG.pings.leak : "",
           summary: e.summary && e.summary.toLowerCase() !== e.title.toLowerCase() ? e.summary : "",
-          url: e.link, image: e.image, ts: e.pubDate, color: CAT[cls.cat].color,
+          url: e.link, bannerUrl: e.image, iconUrl: fav(e.sourceUrl || e.link), ts: e.pubDate, color: CAT[cls.cat].color,
           fields: [], _enrich: { type: "rss", url: e.link },
         });
         n++;
@@ -1574,22 +2005,23 @@ async function enrichEvents(events) {
       const creator = d?.Creator?.Name || item.creatorName || "Roblox";
       const cType = d?.Creator?.CreatorType || item.creatorType;
       const cId = d?.Creator?.CreatorTargetId || item.creatorTargetId;
+      const ver = Boolean(d?.Creator?.HasVerifiedBadge ?? item.creatorHasVerifiedBadge);
       const aType = item.itemType === "Bundle" ? "Bundle" : ASSET_TYPES[d?.AssetTypeId || item.assetType] || "Asset";
       const forSale = (d ? Boolean(d.IsForSale) : item.priceStatus !== "Off Sale") && (d ? d.PriceInRobux != null : item.price != null);
       const price = d ? (d.IsForSale ? (d.PriceInRobux ?? 0) : null) : (item.price ?? null);
       const status = forSale ? "On Sale" : "Off Sale";
       const rem = d?.Remaining ?? (typeof item.unitsAvailableForConsumption === "number" ? item.unitsAvailableForConsumption : null);
+      const resale = typeof item.lowestResalePrice === "number" && item.lowestResalePrice > 0 ? item.lowestResalePrice : null;
 
-      ev.src = `${creator} · ${aType}`;
-      ev.metaPill = forSale ? fmtRobux(price) : "Off Sale";
-      ev.image = th.get(ev.itemKey);
+      ev.src = `${creator}${ver ? " ✓" : ""}  ·  ${aType}`;
+      ev.metaPill = fmtRobux(price);
+      ev.iconUrl = th.get(ev.itemKey) || fav("https://www.roblox.com");
       if (cId) ev.creatorUrl = cType === "Group" ? `https://www.roblox.com/groups/${cId}` : `https://www.roblox.com/users/${cId}/profile`;
       ev.creatorName = creator;
       ev.fields = [
-        { name: "Status", value: prev && sCh ? `${prev.status} → **${status}**` : status, inline: true },
-        { name: "Harga", value: prev && pCh ? `${fmtRobux(prev.price)} → **${fmtRobux(price)}**` : fmtRobux(price), inline: true },
-        ...(rem != null ? [{ name: "Sisa Stok", value: fmtNum(rem), inline: true }] : []),
-        ...(d?.Sales != null ? [{ name: "Terjual", value: fmtNum(d.Sales), inline: true }] : []),
+        { name: "Status & Harga", value: `${prev && sCh ? `${prev.status} → **${status}**` : status} · ${prev && pCh ? `${fmtRobux(prev.price)} → **${fmtRobux(price)}**` : `**${fmtRobux(price)}**`}` },
+        ...(rem != null || resale ? [{ name: "Stok / Resale", value: `${rem != null ? `Sisa ${fmtNum(rem)}` : ""}${rem != null && resale ? " · " : ""}${resale ? `Resale ${fmtRobux(resale)}` : ""}` }] : []),
+        ...(d?.Sales != null || typeof item.favoriteCount === "number" ? [{ name: "Statistik", value: `${d?.Sales != null ? `${fmtNum(d.Sales)} terjual` : ""}${d?.Sales != null && typeof item.favoriteCount === "number" ? " · " : ""}${typeof item.favoriteCount === "number" ? `${fmtNum(item.favoriteCount)} favorit` : ""}` }] : []),
       ];
     });
   }
@@ -1600,15 +2032,17 @@ async function enrichEvents(events) {
     const d = await r.json();
     const post = d?.post_stream?.posts?.[0];
     if (!post) return;
-    const ex = cut(stripHtml(post.cooked || ""), 320);
+    const ex = cut(stripHtml(post.cooked || ""), 340);
     if (ex) ev.summary = ex;
-    if (!ev.image) {
+    if (post.avatar_template) ev.iconUrl = safeImg(post.avatar_template.replace("{size}", "128"), "https://devforum.roblox.com");
+    if (!ev.bannerUrl) {
       for (const m of String(post.cooked || "").matchAll(/<img\b[^>]*\bsrc=["']([^"']+)["'][^>]*>/gi)) {
         if (/class=["'][^"']*(emoji|avatar)/i.test(m[0])) continue;
         const img = safeImg(m[1], "https://devforum.roblox.com");
-        if (img) { ev.image = img; break; }
+        if (img) { ev.bannerUrl = img; break; }
       }
     }
+    if (Array.isArray(d?.tags) && d.tags.length) ev.fields.push({ name: "Tags", value: d.tags.slice(0, 4).map((t) => `#${t}`).join(" · ") });
   });
 
   const ghHeaders = { Accept: "application/vnd.github+json", ...(GH_TOKEN ? { Authorization: `Bearer ${GH_TOKEN}` } : {}) };
@@ -1617,25 +2051,25 @@ async function enrichEvents(events) {
     if (!r.ok) return;
     const d = await r.json();
     const files = d.files || [];
-    if (d.stats) ev.fields.push({ name: "Diff", value: `${files.length} file (+${d.stats.additions} / -${d.stats.deletions})`, inline: true });
-    if (files.length) ev.fields.push({ name: "File", value: files.slice(0, 3).map((f) => cut(f.filename, 42)).join(", "), inline: false });
+    if (d.stats) ev.fields.push({ name: "Diff", value: `${files.length} file (+${d.stats.additions} / -${d.stats.deletions})` });
+    if (files.length) ev.fields.push({ name: "File", value: files.slice(0, 3).map((f) => `\`${cut(f.filename, 38)}\``).join(", ") });
   });
 
-  const rssNeedsOg = events.filter((e) => e._enrich?.type === "rss" && e._enrich.url && (!e.image || e.summary.length < 60) && !/news\.google\.com|roblox\.com|github\.com/i.test(e._enrich.url)).slice(0, CFG.limits.ogEnrich);
+  const rssNeedsOg = events.filter((e) => e._enrich?.type === "rss" && e._enrich.url && (!e.bannerUrl || e.summary.length < 60) && !/news\.google\.com|roblox\.com|github\.com/i.test(e._enrich.url)).slice(0, CFG.limits.ogEnrich);
   await pMap(rssNeedsOg, CFG.pool.enrich, async (ev) => {
     const r = await fetch(ev._enrich.url, { redirect: "follow", headers: { "User-Agent": CFG.ua, Accept: "text/html" }, signal: AbortSignal.timeout(CFG.enrichTimeout) });
     if (!r.ok || !(r.headers.get("content-type") || "").includes("html")) return;
     const html = (await r.text()).slice(0, 60000);
     const getMeta = (k, a = "property") => decodeEnt(html.match(new RegExp(`<meta[^>]*${a}=["']${k}["'][^>]*content=["']([^"']+)["']`, "i"))?.[1] || html.match(new RegExp(`<meta[^>]*content=["']([^"']+)["'][^>]*${a}=["']${k}["']`, "i"))?.[1] || "");
-    if (!ev.image) ev.image = safeImg(getMeta("og:image") || getMeta("twitter:image", "name"), r.url || ev._enrich.url);
+    if (!ev.bannerUrl) ev.bannerUrl = safeImg(getMeta("og:image") || getMeta("twitter:image", "name"), r.url || ev._enrich.url);
     if (ev.summary.length < 60) { const d = cut(stripHtml(getMeta("og:description") || getMeta("description", "name")), 280); if (d) ev.summary = d; }
   });
 
   await pMap(events, CFG.pool.translate, async (ev) => {
-    if (ev.customGrid) { ev.titleId = ev.title; ev.summaryId = ev.summary; return; }
+    if (ev.skipTranslate) { ev.titleId = ev.title; ev.summaryId = ev.summary; return; }
     const [tId, sId] = await Promise.all([
-      trId(ev.title),
-      ev.summary.length >= 12 ? trId(cut(ev.summary, 360)) : Promise.resolve(""),
+      ev.cat === "trending" && ev.title.startsWith("#") ? Promise.resolve(ev.title) : trId(ev.title),
+      ev.summary && ev.summary.length >= 12 ? trId(cut(ev.summary, 360)) : Promise.resolve(""),
     ]);
     ev.titleId = tId || ev.title;
     ev.summaryId = sId || ev.summary;
@@ -1643,63 +2077,8 @@ async function enrichEvents(events) {
 }
 
 // ============================================================
-// CARD BUILDERS — DISCORD COMPONENTS V2 (MIRIP SCREENSHOT) + FALLBACK EMBED
+// MESSAGE BUILDERS (FULL-COLOR V2 + CLASSIC EMBED FALLBACK)
 // ============================================================
-function buildV2Card({ color, headerBtns, title, subtitle, summary, imgUrl, bigImg, bullets, gridButtons, linkButtons, footer, ping }) {
-  const children = [];
-
-  if (headerBtns?.length) {
-    const row = actionRow(headerBtns);
-    if (row) children.push(row, sepComp(1));
-  }
-
-  const headLines = [];
-  if (subtitle) headLines.push(`-# ${subtitle}`);
-  if (title) headLines.push(`**${cut(title, 220)}**`);
-  if (summary) headLines.push(cut(summary, 900));
-  const headText = headLines.join("\n");
-  const cleanImg = safeImg(imgUrl);
-
-  if (cleanImg && !bigImg) {
-    children.push({
-      type: 9, // Section with Thumbnail accessory on right
-      components: [textComp(headText || "**Update**")],
-      accessory: { type: 11, media: { url: cleanImg } },
-    });
-  } else {
-    if (headText) children.push(textComp(headText));
-    if (cleanImg && bigImg) children.push({ type: 12, items: [{ media: { url: cleanImg } }] });
-  }
-
-  if (gridButtons?.length) {
-    children.push(sepComp(1), ...btnGrid(gridButtons, 2, 4));
-  }
-
-  if (bullets?.length) {
-    children.push(sepComp(1), textComp(cut(bullets, 950)));
-  }
-
-  if (linkButtons?.length) {
-    const row = actionRow(linkButtons);
-    if (row) children.push(sepComp(1), row);
-  }
-
-  if (footer) {
-    children.push(textComp(`-# ${cut(footer, 220)}`));
-  }
-
-  const container = { type: 17, accent_color: color ?? CFG.colors.base, components: children.filter(Boolean) };
-  const top = [];
-  if (ping) top.push(textComp(ping));
-  top.push(container);
-
-  return {
-    flags: IS_COMPONENTS_V2,
-    components: top,
-    allowed_mentions: ping ? { parse: ["roles"] } : { parse: [] },
-  };
-}
-
 function buildEventMessage(ev) {
   const meta = CAT[ev.cat] || CAT.news;
   const grp = GROUPS[meta.group] || GROUPS.roblox;
@@ -1708,61 +2087,57 @@ function buildEventMessage(ev) {
   const summary = rawSummary && rawSummary.toLowerCase() !== title.toLowerCase() ? rawSummary : "";
   const translated = ev.titleId && ev.titleId.toLowerCase() !== ev.title.toLowerCase();
 
-  // Top styled fake-action/badge buttons inside Container
-  const tagText = ev.tag && ev.tag.toLowerCase() !== meta.label.toLowerCase() ? ev.tag : (ev.src || "").split("·")[0].trim();
-  const headerBtns = [
-    badgeBtn(meta.label, { style: BTN_STYLE.PRIMARY, emoji: meta.icon, key: "c", max: 20 }),
-    tagText ? badgeBtn(tagText, { style: ev.badgeStyle || BTN_STYLE.SECONDARY, key: "t", max: 22 }) : null,
-    ev.metaPill ? badgeBtn(ev.metaPill, { style: BTN_STYLE.SECONDARY, key: "m", max: 22 }) : null,
-  ].filter(Boolean);
+  const headerBtns = ev.headerBtns?.length
+    ? ev.headerBtns
+    : [
+        colorBtn(meta.label, meta.btnStyle, meta.icon, `c_${ev.sid}`),
+        ev.tag && ev.tag.toLowerCase() !== meta.label.toLowerCase()
+          ? colorBtn(ev.tag, ev.badgeStyle || BTN_STYLE.PRIMARY, "", `t_${ev.sid}`)
+          : null,
+        ev.metaPill ? colorBtn(ev.metaPill, BTN_STYLE.SUCCESS, "", `m_${ev.sid}`) : null,
+      ].filter(Boolean);
 
-  // Bullets (» style seperti screenshot)
   const bulletLines = [];
   if (ev.customBullets) bulletLines.push(ev.customBullets);
   else if (Array.isArray(ev.fields) && ev.fields.length) {
     for (const f of ev.fields.slice(0, 5)) bulletLines.push(`» **${f.name}:** ${f.value}`);
   }
-  if (translated) bulletLines.push(`» **EN:** ${cut(ev.title, 160)}`);
+  if (translated) bulletLines.push(`» **EN:** ${cut(ev.title, 150)}`);
 
-  // Bottom clickable Link Buttons (selalu terang 100%, zero pop-up/timeout)
-  const linkBtns = [];
-  if (!ev.customGrid && ev.url) linkBtns.push(linkBtn(ev.actionLabel || "Buka Sumber", ev.url, "🔗", 26));
-  if (Array.isArray(ev.extraLinks)) {
-    for (const [lbl, u, em] of ev.extraLinks.slice(0, 2)) linkBtns.push(linkBtn(lbl, u, em || "🔗", 24));
-  } else if (ev.creatorUrl && ev.creatorName) {
-    linkBtns.push(linkBtn(cut(ev.creatorName, 18), ev.creatorUrl, "👤", 22));
-  } else if (!ev.customGrid && meta.url && normUrl(meta.url) !== normUrl(ev.url || "")) {
-    linkBtns.push(linkBtn(meta.linkLabel, meta.url, meta.icon, 24));
-  }
+  const links = ev.customLinks?.length
+    ? ev.customLinks
+    : [
+        ev.url ? [ev.actionLabel || "Buka Sumber", ev.url, "🔗"] : null,
+        ev.creatorUrl && ev.creatorName ? [cut(ev.creatorName, 18), ev.creatorUrl, "👤"] : null,
+        meta.url && normUrl(meta.url) !== normUrl(ev.url || "") ? [meta.linkLabel, meta.url, meta.icon] : null,
+      ].filter(Boolean);
 
-  const subtitle = `${ev.src || meta.label}`;
   const footer = `Roblox Intel v${CFG.ver} · ${grp.label} · <t:${unixOf(ev.ts)}:R>`;
-
   const v2 = buildV2Card({
     color: ev.color ?? meta.color,
     headerBtns,
-    subtitle,
+    subtitle: ev.src || meta.label,
     title,
     summary,
-    imgUrl: ev.image,
-    bigImg: Boolean(ev.bigImg),
+    iconUrl: ev.iconUrl,
+    bannerUrl: ev.bannerUrl,
     bullets: bulletLines.join("\n"),
-    gridButtons: ev.customGrid || null,
-    linkButtons: linkBtns,
+    sections: ev.customSections || [],
+    links,
     footer,
     ping: ev.ping || "",
   });
 
-  // Fallback Embed klasik jika webhook belum mendukung Components V2
+  const embedSections = (ev.customSections || []).map((s) => `**${s.header}**\n${s.body}`).join("\n\n");
   const embed = {
     ...(ev.ping ? { content: ev.ping, allowed_mentions: { parse: ["roles"] } } : {}),
     embeds: [{
-      author: { name: subtitle },
+      author: { name: ev.src || meta.label },
       title: cut(title, 240),
       ...(safeUrl(ev.url) ? { url: safeUrl(ev.url) } : {}),
       color: ev.color ?? meta.color,
-      description: cut([summary, bulletLines.join("\n")].filter(Boolean).join("\n\n"), 1800),
-      ...(safeImg(ev.image) ? (ev.bigImg ? { image: { url: safeImg(ev.image) } } : { thumbnail: { url: safeImg(ev.image) } }) : {}),
+      description: cut([summary, bulletLines.join("\n"), embedSections].filter(Boolean).join("\n\n"), 2000),
+      ...(safeImg(ev.bannerUrl || ev.iconUrl) ? { image: { url: safeImg(ev.bannerUrl || ev.iconUrl) } } : {}),
       footer: { text: `Roblox Intel v${CFG.ver} · ${grp.label}` },
       timestamp: validIso(ev.ts),
     }],
@@ -1774,70 +2149,64 @@ function buildEventMessage(ev) {
 function buildHeartbeatMessage(groupsForTarget, report, state) {
   const isSingle = groupsForTarget.length === 1;
   const gInfo = isSingle ? GROUPS[groupsForTarget[0]] : { label: "Roblox Intel", icon: "📡", color: CFG.colors.heartbeat };
-  const relevant = report.sources.filter((s) => groupsForTarget.includes(s.group));
+  const relevant = report.sources.filter((s) => groupsForTarget.includes(s.group) && !s.optional);
   const ok = relevant.filter((s) => s.ok).length;
   const failed = relevant.filter((s) => !s.ok);
 
   const headerBtns = [
-    badgeBtn("Standby", { style: BTN_STYLE.SECONDARY, emoji: "⚪", key: "hb_s", max: 18 }),
-    badgeBtn(`${ok}/${relevant.length} Online`, { style: BTN_STYLE.SUCCESS, emoji: "📡", key: "hb_o", max: 20 }),
-    badgeBtn(`Run #${state.meta.runCount}`, { style: BTN_STYLE.PRIMARY, key: "hb_r", max: 16 }),
+    colorBtn("Standby", BTN_STYLE.PRIMARY, "📡", "hb_st"),
+    colorBtn(`${ok}/${relevant.length} Online`, failed.length ? BTN_STYLE.DANGER : BTN_STYLE.SUCCESS, failed.length ? "⚠️" : "✅", "hb_ok"),
+    colorBtn(`Run #${state.meta.runCount}`, BTN_STYLE.PRIMARY, "🔁", "hb_rn"),
   ];
 
-  // Grid tombol status tiap kategori (persis seperti grid game di screenshot)
+  // Grid full-color status tiap kategori (biru/hijau/merah, nol abu-abu!)
   const catButtons = [];
   for (const grpKey of groupsForTarget) {
     for (const ck of GROUPS[grpKey].cats) {
-      const list = report.sources.filter((s) => s.cat === ck);
+      const list = report.sources.filter((s) => s.cat === ck && !s.optional);
       if (!list.length) continue;
       const meta = CAT[ck];
-      catButtons.push(badgeBtn(`${meta.label} ${list.filter((x) => x.ok).length}/${list.length}`, {
-        style: list.every((x) => x.ok) ? BTN_STYLE.SECONDARY : BTN_STYLE.DANGER,
-        emoji: meta.icon,
-        key: `cat_${ck}`,
-        max: 24,
-      }));
+      const allOk = list.every((x) => x.ok);
+      catButtons.push(colorBtn(`${meta.label} ${list.filter((x) => x.ok).length}/${list.length}`, allOk ? BTN_STYLE.SUCCESS : BTN_STYLE.DANGER, meta.icon, `hbc_${ck}`));
     }
   }
 
-  // Untuk channel Trending yang lagi standby, tampilkan grid tombol top 4 game hype live
-  let gridBtns = catButtons;
-  let extraLines = [];
-  if (isSingle && groupsForTarget[0] === "trending" && state.trending.snapshot?.length) {
-    gridBtns = state.trending.snapshot.slice(0, 6).map((g) => linkBtn(cut(g.name, 22), g.url, "🎮", 24));
-    extraLines.push(`» **Chart Live:** Belum ada lonjakan/game baru masuk Top 15.`);
-  }
+  const lines = [`» **Status:** Belum ada info update baru pada run **#${state.meta.runCount}**.`];
   if (isSingle && groupsForTarget[0] === "evade" && state.evade?.game?.playing) {
-    extraLines.push(`» **Evade Live:** ${fmtNum(state.evade.game.playing)} pemain aktif · ${Object.keys(state.evade.passes || {}).length} gamepass dipantau.`);
+    lines.push(`» **Evade Live:** ${fmtNum(state.evade.game.playing)} pemain · ${Object.keys(state.evade.passes || {}).length} gamepass · ${Object.keys(state.evade.badges || {}).length} badge dipantau.`);
   }
-  extraLines.push(`» **Cek berikutnya:** <t:${nextCronUnix()}:R> (otomatis tiap 10 menit)`);
-  if (failed.length) extraLines.push(`» **Gagal sementara:** ${cut(failed.map((f) => f.label).join(", "), 120)}`);
+  if (isSingle && groupsForTarget[0] === "trending" && state.trending.snapshot?.length) {
+    const top3 = state.trending.snapshot.slice(0, 3).map((g) => `#${g.rank} ${cut(g.name, 18)} (${fmtCompact(g.playing)})`).join(" · ");
+    lines.push(`» **Top 3 Live:** ${top3}`);
+  }
+  lines.push(`» **Cek berikutnya:** <t:${nextCronUnix()}:R> (otomatis tiap 10 menit)`);
+  if (failed.length) lines.push(`» **Gangguan sementara:** ${cut(failed.map((f) => f.label).join(", "), 120)}`);
 
-  const quickLinks = isSingle && groupsForTarget[0] === "evade"
-    ? [linkBtn("Main Evade", CFG.evade.url, "🎯"), linkBtn("Gamepass", `${CFG.evade.url}#!/store`, "🎫"), linkBtn("Wiki", CFG.evade.wikiUrl, "📖")]
+  const links = isSingle && groupsForTarget[0] === "evade"
+    ? [["Main Evade", CFG.evade.url, "🎯"], ["Gamepass", `${CFG.evade.url}#!/store`, "🎫"], ["Wiki", CFG.evade.wikiUrl, "📖"]]
     : isSingle && groupsForTarget[0] === "trending"
-      ? [linkBtn("Roblox Charts", "https://www.roblox.com/charts", "📈"), linkBtn("Discover", "https://www.roblox.com/discover", "🎮")]
-      : [linkBtn("Status Roblox", "https://status.roblox.com/", "📡"), linkBtn("Katalog", "https://www.roblox.com/catalog", "🛒"), linkBtn("DevForum", "https://devforum.roblox.com/c/updates/45", "💻")];
+      ? [["Roblox Charts", "https://www.roblox.com/charts", "📈"], ["Discover", "https://www.roblox.com/discover", "🎮"]]
+      : [["Status Roblox", "https://status.roblox.com/", "📡"], ["Katalog", "https://www.roblox.com/catalog", "🛒"], ["DevForum", "https://devforum.roblox.com/c/updates/45", "💻"]];
 
-  const title = isSingle ? `Tidak ada update baru — ${gInfo.label}` : "Tidak ada info update baru";
+  const title = isSingle ? `Tidak Ada Update Baru — ${gInfo.label}` : "Tidak Ada Info Update Baru";
   const v2 = buildV2Card({
-    color: failed.length >= 5 ? CFG.colors.statusWarn : CFG.colors.heartbeat,
+    color: failed.length >= 4 ? CFG.colors.statusWarn : gInfo.color,
     headerBtns,
-    subtitle: `${gInfo.label}  ·  Heartbeat`,
+    subtitle: `${gInfo.label}  ·  Heartbeat Monitoring`,
     title,
-    summary: `Semua sumber **${gInfo.label}** sudah dicek pada run **#${state.meta.runCount}**.`,
-    gridButtons: gridBtns,
-    bullets: extraLines.join("\n"),
-    linkButtons: quickLinks,
-    footer: `Roblox Intel v${CFG.ver} · Standby · <t:${Math.floor(Date.now() / 1000)}:R>`,
+    summary: `Seluruh sumber **${gInfo.label}** sudah dipindai dan aktif normal.`,
+    gridButtons: catButtons.slice(0, 6),
+    bullets: lines.join("\n"),
+    links,
+    footer: `Roblox Intel v${CFG.ver} · Heartbeat · <t:${Math.floor(Date.now() / 1000)}:R>`,
   });
 
   const embed = {
     embeds: [{
       title,
-      color: CFG.colors.heartbeat,
-      description: extraLines.join("\n"),
-      footer: { text: `Roblox Intel v${CFG.ver} · Standby` },
+      color: failed.length >= 4 ? CFG.colors.statusWarn : gInfo.color,
+      description: lines.join("\n"),
+      footer: { text: `Roblox Intel v${CFG.ver} · Heartbeat (${ok}/${relevant.length} Online)` },
       timestamp: new Date().toISOString(),
     }],
   };
@@ -1846,36 +2215,35 @@ function buildHeartbeatMessage(groupsForTarget, report, state) {
 }
 
 function buildIntroMessage(groupsForTarget, report, allCount, sentCount) {
-  const relevant = report.sources.filter((s) => groupsForTarget.includes(s.group));
+  const relevant = report.sources.filter((s) => groupsForTarget.includes(s.group) && !s.optional);
   const ok = relevant.filter((s) => s.ok).length;
-  const label = groupsForTarget.length === 1 ? GROUPS[groupsForTarget[0]].label : "Roblox Intel (Gabungan)";
+  const grpKey = groupsForTarget.length === 1 ? groupsForTarget[0] : "roblox";
+  const label = groupsForTarget.length === 1 ? GROUPS[grpKey].label : "Roblox Intel (Gabungan)";
+  const accent = groupsForTarget.length === 1 ? GROUPS[grpKey].color : CFG.colors.base;
+
   const v2 = buildV2Card({
-    color: groupsForTarget.length === 1 ? GROUPS[groupsForTarget[0]].color : CFG.colors.base,
+    color: accent,
     headerBtns: [
-      badgeBtn("Online", { style: BTN_STYLE.SUCCESS, emoji: "🟢", key: "in_on" }),
-      badgeBtn(`${ok}/${relevant.length} Sumber`, { style: BTN_STYLE.PRIMARY, emoji: "📡", key: "in_s" }),
-      badgeBtn("Components V2", { style: BTN_STYLE.SECONDARY, key: "in_v2" }),
+      colorBtn("Online", BTN_STYLE.SUCCESS, "✅", "in_on"),
+      colorBtn(`${ok}/${relevant.length} Sumber`, BTN_STYLE.PRIMARY, "📡", "in_sr"),
+      colorBtn("Full Color", BTN_STYLE.DANGER, "🔥", "in_fc"),
     ],
     subtitle: `Roblox Intel v${CFG.ver}  ·  ${label}`,
-    title: `${label} Aktif — Mode Grid Button`,
-    summary: `Monitoring otomatis berjalan tiap 10 menit dengan pemisahan channel **Update Roblox**, **Evade**, dan **Game Trend**.`,
+    title: `${label} Siap & Aktif`,
+    summary: `Monitoring otomatis tiap 10 menit — tampilan full-color tanpa tombol abu-abu, Top Game **1-per-1 detail**, dan heartbeat aktif.`,
     gridButtons: [
-      badgeBtn("Update Roblox", { style: BTN_STYLE.SECONDARY, emoji: "🎮", key: "g_rbx" }),
-      badgeBtn("Evade Tracker", { style: BTN_STYLE.SECONDARY, emoji: "🎯", key: "g_ev" }),
-      badgeBtn("Game Trend", { style: BTN_STYLE.SECONDARY, emoji: "🔥", key: "g_tr" }),
-      badgeBtn("Heartbeat Standby", { style: BTN_STYLE.SECONDARY, emoji: "⚪", key: "g_hb" }),
+      colorBtn("Update Roblox", BTN_STYLE.PRIMARY, "🎮", "in_rbx"),
+      colorBtn("Evade Deep", BTN_STYLE.SUCCESS, "🎯", "in_ev"),
+      colorBtn("Top Game 1-1", BTN_STYLE.DANGER, "🔥", "in_tr"),
+      colorBtn("Heartbeat ON", BTN_STYLE.PRIMARY, "📡", "in_hb"),
     ],
-    bullets: `» **Sampel awal:** ${sentCount} item dari ${allCount} temuan\n» **Run berikutnya:** <t:${nextCronUnix()}:R>`,
-    linkButtons: [
-      linkBtn("Main Evade", CFG.evade.url, "🎯"),
-      linkBtn("Roblox Charts", "https://www.roblox.com/charts", "📈"),
-      linkBtn("Status Roblox", "https://status.roblox.com/", "📡"),
-    ],
+    bullets: `» **Sampel awal:** ${sentCount} kartu dari ${allCount} temuan\n» **Run berikutnya:** <t:${nextCronUnix()}:R>`,
+    links: [["Main Evade", CFG.evade.url, "🎯"], ["Roblox Charts", "https://www.roblox.com/charts", "📈"], ["Status Roblox", "https://status.roblox.com/", "📡"]],
     footer: `Roblox Intel v${CFG.ver} · Active`,
   });
   return {
     v2,
-    embed: { embeds: [{ title: `${label} Aktif`, color: CFG.colors.base, description: `${ok}/${relevant.length} sumber online.` }] },
+    embed: { embeds: [{ title: `${label} Aktif`, color: accent, description: `${ok}/${relevant.length} sumber online.` }] },
     debugTitle: `[INTRO] ${label}`,
   };
 }
@@ -1885,15 +2253,15 @@ function pickEvents(all, firstRun) {
   const out = [];
   for (const grp of Object.keys(GROUPS)) {
     const grpItems = all.filter((e) => routeGroup(e.cat) === grp);
-    if (firstRun) {
+    if (firstRun && grp === "roblox") {
       const picked = [];
       for (const ck of GROUPS[grp].cats) {
         const q = CFG.firstRun.quota[ck] ?? 0;
         if (q > 0) picked.push(...grpItems.filter((e) => e.cat === ck).sort((a, b) => b.prio - a.prio).slice(0, q));
       }
-      out.push(...picked.sort((a, b) => b.prio - a.prio).slice(0, limits[grp] || 4));
+      out.push(...picked.sort((a, b) => b.prio - a.prio).slice(0, limits[grp] || 8));
     } else {
-      out.push(...grpItems.sort((a, b) => b.prio - a.prio).slice(0, limits[grp] || 5));
+      out.push(...grpItems.sort((a, b) => b.prio - a.prio).slice(0, limits[grp] || 7));
     }
   }
   return out;
@@ -1907,7 +2275,7 @@ async function main() {
   const state = loadState();
   const firstRun = FORCE_FIRST_RUN || !state.meta.initialized;
   const report = { sources: [] };
-  console.log(`=== Roblox Intel v${CFG.ver} | ${firstRun ? "FIRST_RUN" : "NORMAL"} | mode=${USE_BOT ? "BOT" : "WEBHOOK"} | V2=${CFG.useV2} ===`);
+  console.log(`=== Roblox Intel v${CFG.ver} | ${firstRun ? "FIRST_RUN" : "NORMAL"} | mode=${USE_BOT ? "BOT" : "WEBHOOK"} | brightButtons=${CFG.ui.brightButtons} ===`);
 
   const res = await Promise.allSettled([
     collectTrending(state, firstRun, report),
@@ -1939,7 +2307,7 @@ async function main() {
     );
   }
 
-  // Kelompokkan 3 grup berdasarkan destination channel/webhook (smart dedup jika belum dipisah)
+  // Grouping 3 channel (roblox, evade, trending)
   const targetGroups = new Map();
   for (const grp of ["roblox", "evade", "trending"]) {
     const tk = resolveTarget(grp).targetKey;
@@ -1947,66 +2315,79 @@ async function main() {
     targetGroups.get(tk).push(grp);
   }
 
-  const sentByTarget = new Map();
-  let sent = 0;
+  const updatesByTarget = new Map();
+  let updateSent = 0;
+  let hbSent = 0;
 
   if (firstRun) {
-    for (const [, grpList] of targetGroups.entries()) {
+    for (const [tk, grpList] of targetGroups.entries()) {
+      const grpCount = chosen.filter((e) => grpList.includes(routeGroup(e.cat))).length;
       try {
-        const tk = await sendMessage(grpList[0], buildIntroMessage(grpList, report, all.length, chosen.length));
-        sentByTarget.set(tk, (sentByTarget.get(tk) || 0) + 1);
-        sent++;
-      } catch (e) { console.error("Intro fail:", e.message); }
+        await sendMessage(grpList[0], buildIntroMessage(grpList, report, all.length, grpCount));
+        console.log(`[ROUTE] intro -> ${grpList.join("+")} (${tk}) SENT`);
+      } catch (e) { console.error(`[INTRO FAIL] ${grpList.join("+")}:`, e.message); }
     }
   }
 
   for (const ev of chosen) {
     try {
       const tk = await sendMessage(ev.cat, buildEventMessage(ev));
-      sentByTarget.set(tk, (sentByTarget.get(tk) || 0) + 1);
-      sent++;
-    } catch (e) { console.error(`Send fail [${ev.cat}]:`, e.message); }
+      updatesByTarget.set(tk, (updatesByTarget.get(tk) || 0) + 1);
+      updateSent++;
+    } catch (e) { console.error(`[SEND FAIL] [${ev.cat}]:`, e.message); }
   }
 
-  // Heartbeat per channel yang kosong pada run normal
-  if (!firstRun && CFG.heartbeat.enabled) {
+  // HEARTBEAT FIX: evaluasi tiap target independen (termasuk jika 0 update saat firstRun!)
+  if (CFG.heartbeat.enabled) {
     for (const [tk, grpList] of targetGroups.entries()) {
-      if ((sentByTarget.get(tk) || 0) > 0) continue;
+      const sentCount = updatesByTarget.get(tk) || 0;
+      if (sentCount > 0) {
+        console.log(`[ROUTE] ${grpList.join("+")} (${tk}) updates=${sentCount} -> skip heartbeat`);
+        continue;
+      }
+      if (firstRun && !CFG.heartbeat.includeFirstRunEmpty) {
+        console.log(`[ROUTE] ${grpList.join("+")} (${tk}) firstRun -> skip heartbeat`);
+        continue;
+      }
       const hbKey = grpList.join("+");
       const lastHb = state.meta.lastHb?.[hbKey] ? new Date(state.meta.lastHb[hbKey]).getTime() : 0;
       const due = CFG.heartbeat.cooldownMins <= 0 || (Date.now() - lastHb) >= CFG.heartbeat.cooldownMins * 60000;
-      if (!due) continue;
+      if (!due) {
+        console.log(`[ROUTE] ${hbKey} (${tk}) cooldown active -> skip heartbeat`);
+        continue;
+      }
       try {
         await sendMessage(grpList[0], buildHeartbeatMessage(grpList, report, state));
         state.meta.lastHb[hbKey] = new Date().toISOString();
-        sent++;
-      } catch (e) { console.error(`Heartbeat fail [${hbKey}]:`, e.message); }
+        hbSent++;
+        console.log(`[ROUTE] ${hbKey} (${tk}) updates=0 -> HEARTBEAT SENT`);
+      } catch (e) {
+        console.error(`[HEARTBEAT FAIL] ${hbKey} (${tk}):`, e.message);
+      }
     }
   }
 
-  const alerts = report.sources.filter((s) => !s.ok && s.health.fails === CFG.normalRun.alertFails);
+  const alerts = report.sources.filter((s) => !s.optional && !s.ok && s.health.fails === CFG.normalRun.alertFails);
   if (alerts.length && !firstRun) {
     const v2 = buildV2Card({
       color: CFG.colors.alert,
-      headerBtns: [
-        badgeBtn("Alert", { style: BTN_STYLE.DANGER, emoji: "🚨", key: "al_t" }),
-        badgeBtn(`${alerts.length} Bermasalah`, { style: BTN_STYLE.SECONDARY, key: "al_c" }),
-      ],
+      headerBtns: [colorBtn("Alert", BTN_STYLE.DANGER, "🚨", "al_t"), colorBtn(`${alerts.length} Gagal`, BTN_STYLE.PRIMARY, "⚠️", "al_c")],
       subtitle: "Roblox Intel  ·  Monitoring",
-      title: `${alerts.length} sumber gagal ${CFG.normalRun.alertFails}x berturut-turut`,
-      bullets: alerts.map((a) => `» **${a.label}** — ${cut(a.error, 60)}`).join("\n"),
+      title: `${alerts.length} Sumber Gagal ${CFG.normalRun.alertFails}x Berturut-turut`,
+      bullets: alerts.map((a) => `» **${a.label}** — ${cut(a.error, 70)}`).join("\n"),
       footer: `Roblox Intel v${CFG.ver} · Monitoring`,
     });
     await sendMessage("roblox", {
       v2,
       embed: { embeds: [{ title: `${alerts.length} sumber bermasalah`, color: CFG.colors.alert, description: alerts.map((a) => a.label).join(", ") }] },
       debugTitle: `[ALERT] ${alerts.length}`,
-    }).catch(() => {});
+    }).catch((e) => console.error("[ALERT FAIL]:", e.message));
   }
 
-  state.meta.totalSent = (state.meta.totalSent || 0) + sent;
+  state.meta.totalSent = (state.meta.totalSent || 0) + updateSent + hbSent;
   if (!DRY_RUN) saveState(state);
-  console.log(`Done ${((Date.now() - t0) / 1000).toFixed(1)}s | src=${report.sources.length} | ok=${report.sources.filter((s) => s.ok).length} | found=${all.length} | sent=${sent} | routes=${targetGroups.size} | tr=${trUsed}`);
+  const reqSrc = report.sources.filter((s) => !s.optional);
+  console.log(`Done ${((Date.now() - t0) / 1000).toFixed(1)}s | src=${reqSrc.length} | ok=${reqSrc.filter((s) => s.ok).length} | found=${all.length} | updates=${updateSent} | hb=${hbSent} | routes=${targetGroups.size} | tr=${trUsed}`);
 }
 
 main().catch((e) => { console.error(e); process.exit(1); });
