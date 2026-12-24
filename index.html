@@ -1,0 +1,812 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Roblox Intel — Update Terbaru</title>
+  <style>
+    :root {
+      --bg: #09090b;
+      --surface: rgba(24, 24, 27, 0.72);
+      --surface-solid: #141417;
+      --surface-hover: rgba(39, 39, 42, 0.85);
+      --border: rgba(255, 255, 255, 0.09);
+      --border-strong: rgba(255, 255, 255, 0.18);
+      --text: #f4f4f5;
+      --muted: #a1a1aa;
+      --subtle: #71717a;
+      --accent: #ffffff;
+      --accent-text: #09090b;
+      --green: #22c55e;
+      --amber: #f59e0b;
+      --blue: #3b82f6;
+      --cyan: #06b6d4;
+      --red: #ef4444;
+      --radius: 18px;
+      --radius-sm: 12px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+      background:
+        radial-gradient(900px 420px at 15% -10%, rgba(255, 255, 255, 0.07), transparent 60%),
+        radial-gradient(700px 380px at 90% 0%, rgba(255, 255, 255, 0.04), transparent 55%),
+        var(--bg);
+      color: var(--text);
+      min-height: 100dvh;
+      line-height: 1.5;
+      padding-bottom: max(36px, env(safe-area-inset-bottom));
+    }
+
+    .container {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 0 16px;
+    }
+
+    /* Glass Sticky Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      backdrop-filter: blur(22px) saturate(150%);
+      -webkit-backdrop-filter: blur(22px) saturate(150%);
+      background: rgba(9, 9, 11, 0.78);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 0 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+      background: var(--green);
+      box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.16);
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .seg {
+      display: inline-flex;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 2px;
+    }
+
+    .seg button {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 0.18s ease, color 0.18s ease;
+    }
+
+    .seg button.active {
+      background: var(--accent);
+      color: var(--accent-text);
+    }
+
+    .icon-btn {
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 0.18s ease, border-color 0.18s ease;
+    }
+
+    .icon-btn:hover { background: var(--surface-hover); border-color: var(--border-strong); }
+
+    /* Filter Pills */
+    .filter-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding: 4px 0 12px;
+    }
+
+    .filter-row::-webkit-scrollbar { display: none; }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 7px 13px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .pill:hover { color: var(--text); border-color: var(--border-strong); }
+
+    .pill.active {
+      background: var(--accent);
+      color: var(--accent-text);
+      border-color: var(--accent);
+    }
+
+    .pill .count {
+      font-size: 11px;
+      opacity: 0.72;
+      font-weight: 500;
+    }
+
+    /* Search & Meta Bar */
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin: 18px 0 16px;
+    }
+
+    .search-wrap {
+      position: relative;
+      flex: 1 1 240px;
+    }
+
+    .search-wrap input {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 14px;
+      padding: 11px 14px 11px 38px;
+      border-radius: var(--radius-sm);
+      outline: none;
+      backdrop-filter: blur(14px);
+      transition: border-color 0.18s ease;
+    }
+
+    .search-wrap input:focus { border-color: var(--border-strong); }
+    .search-wrap input::placeholder { color: var(--subtle); }
+
+    .search-icon {
+      position: absolute;
+      left: 13px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--subtle);
+      font-size: 14px;
+      pointer-events: none;
+    }
+
+    .status-strip {
+      font-size: 12px;
+      color: var(--muted);
+      padding: 8px 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+    }
+
+    /* Cards Grid */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 14px;
+    }
+
+    .card {
+      display: flex;
+      flex-direction: column;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-2px);
+      border-color: var(--border-strong);
+      background: var(--surface-hover);
+    }
+
+    .card-media {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #0f0f12;
+      overflow: hidden;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .card-media img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .card-media.catalog-img img { object-fit: contain; padding: 10px; background: #141418; }
+
+    .badge-overlay {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: rgba(9, 9, 11, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(10px);
+      color: var(--text);
+    }
+
+    .card-body {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      padding: 14px 15px 15px;
+      gap: 9px;
+    }
+
+    .card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+
+    .cat-tag {
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .cat-katalog { color: var(--green); }
+    .cat-developer { color: var(--blue); }
+    .cat-map { color: var(--cyan); }
+    .cat-leak { color: var(--amber); }
+    .cat-engine { color: #d4d4d8; }
+    .cat-news { color: #e4e4e7; }
+
+    .card-title {
+      font-size: 15px;
+      font-weight: 700;
+      line-height: 1.35;
+      letter-spacing: -0.01em;
+    }
+
+    .card-summary {
+      font-size: 13px;
+      color: #c4c4cc;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .meta-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .chip {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+
+    .card-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: auto;
+      padding-top: 6px;
+    }
+
+    .btn {
+      flex: 1;
+      text-align: center;
+      text-decoration: none;
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text);
+      transition: background 0.16s ease, border-color 0.16s ease;
+    }
+
+    .btn:hover { background: rgba(255, 255, 255, 0.12); border-color: var(--border-strong); }
+
+    .btn-primary {
+      background: var(--accent);
+      color: var(--accent-text);
+      border-color: var(--accent);
+    }
+
+    .btn-primary:hover { background: #e4e4e7; }
+
+    .empty {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 56px 20px;
+      color: var(--muted);
+      background: var(--surface);
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius);
+    }
+
+    /* Sources Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      background: rgba(0, 0, 0, 0.65);
+      backdrop-filter: blur(8px);
+      padding: 16px;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    @media (min-width: 640px) {
+      .modal-backdrop { align-items: center; }
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 520px;
+      max-height: 80dvh;
+      overflow-y: auto;
+      background: #121215;
+      border: 1px solid var(--border-strong);
+      border-radius: 22px;
+      padding: 18px;
+    }
+
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .modal-head h2 { font-size: 16px; font-weight: 700; }
+
+    .source-list { display: flex; flex-direction: column; gap: 8px; }
+
+    .source-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+      font-size: 13px;
+    }
+
+    .source-ok { color: var(--green); font-weight: 700; font-size: 12px; }
+    .source-fail { color: var(--red); font-weight: 700; font-size: 12px; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="container">
+      <div class="topbar-inner">
+        <div class="brand">
+          <span class="brand-dot"></span>
+          <div>
+            <h1>Roblox Intel</h1>
+            <div class="brand-sub" id="updatedLabel">Memuat feed...</div>
+          </div>
+        </div>
+        <div class="controls">
+          <div class="seg" role="group" aria-label="Bahasa">
+            <button id="langId" class="active" type="button">ID</button>
+            <button id="langEn" type="button">EN</button>
+          </div>
+          <button id="sourcesBtn" class="icon-btn" type="button">Sumber</button>
+        </div>
+      </div>
+      <nav class="filter-row" id="filterRow" aria-label="Filter Kategori"></nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="toolbar">
+      <div class="search-wrap">
+        <span class="search-icon">⌕</span>
+        <input id="searchInput" type="search" placeholder="Cari update, item, limited, map, studio..." autocomplete="off">
+      </div>
+      <div class="status-strip" id="statusStrip">0 update</div>
+    </div>
+
+    <section class="grid" id="feedGrid">
+      <div class="empty">Mengambil data terbaru dari feed Roblox...</div>
+    </section>
+  </main>
+
+  <div class="modal-backdrop" id="sourcesModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h2>Status Sumber Roblox</h2>
+        <button id="closeModalBtn" class="icon-btn" type="button">Tutup</button>
+      </div>
+      <div class="source-list" id="sourceList"></div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const CATEGORIES = [
+        { id: "all", label: "Semua", icon: "⚡" },
+        { id: "katalog", label: "Katalog", icon: "🛒" },
+        { id: "developer", label: "Developer", icon: "👨‍💻" },
+        { id: "map", label: "Map", icon: "🗺️" },
+        { id: "leak", label: "Leak", icon: "🚨" },
+        { id: "engine", label: "Engine", icon: "🧪" },
+        { id: "news", label: "News", icon: "📰" },
+      ];
+
+      const params = new URLSearchParams(window.location.search);
+      const initialCat = (params.get("cat") || "all").toLowerCase();
+      const initialLang = (params.get("lang") || "id").toLowerCase() === "en" ? "en" : "id";
+
+      const state = {
+        cat: CATEGORIES.some((c) => c.id === initialCat) ? initialCat : "all",
+        lang: initialLang,
+        search: "",
+        data: null,
+      };
+
+      const els = {
+        updatedLabel: document.getElementById("updatedLabel"),
+        filterRow: document.getElementById("filterRow"),
+        searchInput: document.getElementById("searchInput"),
+        statusStrip: document.getElementById("statusStrip"),
+        feedGrid: document.getElementById("feedGrid"),
+        langId: document.getElementById("langId"),
+        langEn: document.getElementById("langEn"),
+        sourcesBtn: document.getElementById("sourcesBtn"),
+        sourcesModal: document.getElementById("sourcesModal"),
+        closeModalBtn: document.getElementById("closeModalBtn"),
+        sourceList: document.getElementById("sourceList"),
+      };
+
+      function safeHttpUrl(raw) {
+        if (!raw) return null;
+        try {
+          const u = new URL(raw);
+          return u.protocol === "https:" || u.protocol === "http:" ? u.toString() : null;
+        } catch {
+          return null;
+        }
+      }
+
+      function relativeTime(iso) {
+        const ms = Date.now() - new Date(iso || 0).getTime();
+        if (!Number.isFinite(ms) || ms < 0) return "baru saja";
+        const min = Math.floor(ms / 60000);
+        if (min < 1) return "baru saja";
+        if (min < 60) return min + " mnt lalu";
+        const hr = Math.floor(min / 60);
+        if (hr < 24) return hr + " jam lalu";
+        return Math.floor(hr / 24) + " hari lalu";
+      }
+
+      function updateUrlParams() {
+        const url = new URL(window.location.href);
+        if (state.cat === "all") url.searchParams.delete("cat");
+        else url.searchParams.set("cat", state.cat);
+        if (state.lang === "id") url.searchParams.delete("lang");
+        else url.searchParams.set("lang", state.lang);
+        window.history.replaceState({}, "", url.toString());
+      }
+
+      function renderFilters() {
+        const counts = (state.data && state.data.stats && state.data.stats.byCategory) || {};
+        const total = (state.data && state.data.items ? state.data.items.length : 0);
+        els.filterRow.replaceChildren();
+
+        for (const c of CATEGORIES) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "pill" + (state.cat === c.id ? " active" : "");
+
+          const labelSpan = document.createElement("span");
+          labelSpan.textContent = c.icon + " " + c.label;
+          btn.appendChild(labelSpan);
+
+          const countSpan = document.createElement("span");
+          countSpan.className = "count";
+          countSpan.textContent = String(c.id === "all" ? total : counts[c.id] || 0);
+          btn.appendChild(countSpan);
+
+          btn.addEventListener("click", function () {
+            state.cat = c.id;
+            updateUrlParams();
+            renderFilters();
+            renderCards();
+          });
+          els.filterRow.appendChild(btn);
+        }
+      }
+
+      function renderCards() {
+        const items = (state.data && state.data.items) || [];
+        const q = state.search.trim().toLowerCase();
+
+        const filtered = items.filter(function (it) {
+          if (state.cat !== "all" && it.category !== state.cat) return false;
+          if (!q) return true;
+          const hay = [it.title, it.titleId, it.summary, it.summaryId, it.source, it.tag]
+            .filter(Boolean)
+            .join(" ")
+            .toLowerCase();
+          return hay.includes(q);
+        });
+
+        const catInfo = CATEGORIES.find((c) => c.id === state.cat) || CATEGORIES[0];
+        els.statusStrip.textContent =
+          filtered.length + " update • " + catInfo.label + " • " + (state.lang === "id" ? "Bahasa Indonesia" : "Original");
+
+        els.feedGrid.replaceChildren();
+        if (filtered.length === 0) {
+          const empty = document.createElement("div");
+          empty.className = "empty";
+          empty.textContent = "Belum ada update yang cocok dengan filter ini.";
+          els.feedGrid.appendChild(empty);
+          return;
+        }
+
+        for (const it of filtered) {
+          const card = document.createElement("article");
+          card.className = "card";
+
+          const imgUrl = safeHttpUrl(it.image);
+          if (imgUrl) {
+            const media = document.createElement("div");
+            media.className = "card-media" + (it.category === "katalog" ? " catalog-img" : "");
+            const img = document.createElement("img");
+            img.src = imgUrl;
+            img.alt = it.title || "Preview";
+            img.loading = "lazy";
+            img.onerror = function () { media.remove(); };
+            media.appendChild(img);
+
+            const badge = document.createElement("span");
+            badge.className = "badge-overlay";
+            badge.textContent = (it.icon || "📡") + " " + (it.tag || it.category);
+            media.appendChild(badge);
+            card.appendChild(media);
+          }
+
+          const body = document.createElement("div");
+          body.className = "card-body";
+
+          const top = document.createElement("div");
+          top.className = "card-top";
+          const catEl = document.createElement("span");
+          catEl.className = "cat-tag cat-" + (it.category || "news");
+          catEl.textContent = (it.icon || "•") + " " + (it.tag || it.category);
+          const timeEl = document.createElement("span");
+          timeEl.textContent = relativeTime(it.timestamp);
+          top.append(catEl, timeEl);
+          body.appendChild(top);
+
+          const titleEl = document.createElement("h3");
+          titleEl.className = "card-title";
+          titleEl.textContent = state.lang === "id" ? (it.titleId || it.title) : it.title;
+          body.appendChild(titleEl);
+
+          const summaryText = state.lang === "id" ? (it.summaryId || it.summary) : it.summary;
+          if (summaryText) {
+            const sumEl = document.createElement("p");
+            sumEl.className = "card-summary";
+            sumEl.textContent = summaryText;
+            body.appendChild(sumEl);
+          }
+
+          const chips = document.createElement("div");
+          chips.className = "meta-chips";
+          if (it.source) {
+            const sChip = document.createElement("span");
+            sChip.className = "chip";
+            sChip.textContent = it.source;
+            chips.appendChild(sChip);
+          }
+          if (it.meta && it.meta.price) {
+            const pChip = document.createElement("span");
+            pChip.className = "chip";
+            pChip.textContent = it.meta.price;
+            chips.appendChild(pChip);
+          }
+          if (it.meta && it.meta.status) {
+            const stChip = document.createElement("span");
+            stChip.className = "chip";
+            stChip.textContent = it.meta.status;
+            chips.appendChild(stChip);
+          }
+          if (chips.childElementCount > 0) body.appendChild(chips);
+
+          const actions = document.createElement("div");
+          actions.className = "card-actions";
+          const linkUrl = safeHttpUrl(it.url);
+          if (linkUrl) {
+            const openBtn = document.createElement("a");
+            openBtn.className = "btn btn-primary";
+            openBtn.href = linkUrl;
+            openBtn.target = "_blank";
+            openBtn.rel = "noopener noreferrer";
+            openBtn.textContent = "Buka Sumber";
+            actions.appendChild(openBtn);
+          }
+          const trUrl = safeHttpUrl(it.translateUrl);
+          if (trUrl) {
+            const trBtn = document.createElement("a");
+            trBtn.className = "btn";
+            trBtn.href = trUrl;
+            trBtn.target = "_blank";
+            trBtn.rel = "noopener noreferrer";
+            trBtn.textContent = "🌐 Translate ID";
+            actions.appendChild(trBtn);
+          }
+          body.appendChild(actions);
+
+          card.appendChild(body);
+          els.feedGrid.appendChild(card);
+        }
+      }
+
+      function renderSources() {
+        const list = (state.data && state.data.sources) || [];
+        els.sourceList.replaceChildren();
+        for (const s of list) {
+          const row = document.createElement("div");
+          row.className = "source-row";
+
+          const left = document.createElement("div");
+          const name = document.createElement("div");
+          name.textContent = s.label;
+          const cat = document.createElement("div");
+          cat.style.fontSize = "11px";
+          cat.style.color = "#a1a1aa";
+          cat.textContent = s.category + (s.ok ? " • " + s.count + " data" : " • " + (s.error || "Error"));
+          left.append(name, cat);
+
+          const right = document.createElement("span");
+          right.className = s.ok ? "source-ok" : "source-fail";
+          right.textContent = s.ok ? "ONLINE" : "ERROR";
+
+          row.append(left, right);
+          els.sourceList.appendChild(row);
+        }
+      }
+
+      function syncLangButtons() {
+        els.langId.classList.toggle("active", state.lang === "id");
+        els.langEn.classList.toggle("active", state.lang === "en");
+      }
+
+      els.langId.addEventListener("click", function () {
+        state.lang = "id";
+        syncLangButtons();
+        updateUrlParams();
+        renderCards();
+      });
+
+      els.langEn.addEventListener("click", function () {
+        state.lang = "en";
+        syncLangButtons();
+        updateUrlParams();
+        renderCards();
+      });
+
+      els.searchInput.addEventListener("input", function (e) {
+        state.search = e.target.value;
+        renderCards();
+      });
+
+      els.sourcesBtn.addEventListener("click", function () {
+        renderSources();
+        els.sourcesModal.classList.add("open");
+      });
+
+      els.closeModalBtn.addEventListener("click", function () {
+        els.sourcesModal.classList.remove("open");
+      });
+
+      els.sourcesModal.addEventListener("click", function (e) {
+        if (e.target === els.sourcesModal) els.sourcesModal.classList.remove("open");
+      });
+
+      syncLangButtons();
+      renderFilters();
+
+      fetch("./feed.json?t=" + Date.now(), { cache: "no-store" })
+        .then(function (r) {
+          if (!r.ok) throw new Error("HTTP " + r.status);
+          return r.json();
+        })
+        .then(function (data) {
+          state.data = data;
+          const stats = data.stats || {};
+          els.updatedLabel.textContent =
+            "Update " + relativeTime(data.updatedAt) + " • " + (stats.sourcesOk || 0) + "/" + (stats.sourcesTotal || 0) + " sumber online";
+          renderFilters();
+          renderCards();
+        })
+        .catch(function (err) {
+          els.updatedLabel.textContent = "feed.json belum tersedia";
+          els.feedGrid.replaceChildren();
+          const empty = document.createElement("div");
+          empty.className = "empty";
+          empty.textContent = "Jalankan workflow Akio Multi-Feed Watcher dulu supaya feed.json terisi (" + err.message + ").";
+          els.feedGrid.appendChild(empty);
+        });
+    })();
+  </script>
+</body>
+</html>
