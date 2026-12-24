@@ -2,11 +2,11 @@ name: Roblox Intel Watcher
 
 on:
   schedule:
-    - cron: "17,47 * * * *"
+    - cron: "3,13,23,33,43,53 * * * *"
   workflow_dispatch:
     inputs:
       force_first_run:
-        description: "Kirim ulang snapshot + sampel semua kategori?"
+        description: "Kirim ulang status sumber + sampel semua kategori?"
         required: false
         type: boolean
         default: false
@@ -21,15 +21,15 @@ concurrency:
 jobs:
   watch:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 4
     steps:
       - uses: actions/checkout@v4
         with:
           ref: ${{ github.ref }}
       - uses: actions/setup-node@v4
         with:
-          node-version: "20"
-      - name: Run Roblox Intel v5.0
+          node-version: "22"
+      - name: Run Roblox Intel v6.0
         env:
           DISCORD_BOT_TOKEN: ${{ secrets.DISCORD_BOT_TOKEN }}
           DISCORD_CHANNEL_ID: ${{ secrets.DISCORD_CHANNEL_ID }}
@@ -39,8 +39,9 @@ jobs:
           CHANNEL_MAP: ${{ secrets.CHANNEL_MAP }}
           CHANNEL_LEAK: ${{ secrets.CHANNEL_LEAK }}
           CHANNEL_ENGINE: ${{ secrets.CHANNEL_ENGINE }}
+          CHANNEL_STATUS: ${{ secrets.CHANNEL_STATUS }}
           CHANNEL_NEWS: ${{ secrets.CHANNEL_NEWS }}
-          # Fallback otomatis kalau Bot Token/Channel belum diisi:
+          # Fallback otomatis jika pakai webhook:
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
           GITHUB_TOKEN: ${{ github.token }}
           FORCE_FIRST_RUN: ${{ github.event.inputs.force_first_run || 'false' }}
