@@ -1,4 +1,4 @@
-name: Roblox Intel Watcher
+name: watch
 
 on:
   schedule:
@@ -6,53 +6,70 @@ on:
   workflow_dispatch:
     inputs:
       force_first_run:
-        description: "Kirim ulang status sumber + sampel semua kategori?"
-        required: false
+        description: "Kirim ulang intro & sampel awal (force first run)"
         type: boolean
+        required: false
+        default: false
+      dry_run:
+        description: "Tes tanpa kirim ke Discord & tanpa commit state"
+        type: boolean
+        required: false
         default: false
 
 permissions:
   contents: write
 
 concurrency:
-  group: roblox-intel-watcher
+  group: roblox-intel-watch
   cancel-in-progress: false
 
 jobs:
   watch:
     runs-on: ubuntu-latest
-    timeout-minutes: 4
+    timeout-minutes: 5
+
     steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: ${{ github.ref }}
-      - uses: actions/setup-node@v4
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - name: Run Roblox Intel v6.0
+
+      - name: Run Roblox Intel Watcher
         env:
           DISCORD_BOT_TOKEN: ${{ secrets.DISCORD_BOT_TOKEN }}
           DISCORD_CHANNEL_ID: ${{ secrets.DISCORD_CHANNEL_ID }}
-          # Opsional jika mau pisah channel per kategori:
-          CHANNEL_KATALOG: ${{ secrets.CHANNEL_KATALOG }}
-          CHANNEL_DEVELOPER: ${{ secrets.CHANNEL_DEVELOPER }}
-          CHANNEL_MAP: ${{ secrets.CHANNEL_MAP }}
-          CHANNEL_LEAK: ${{ secrets.CHANNEL_LEAK }}
-          CHANNEL_ENGINE: ${{ secrets.CHANNEL_ENGINE }}
-          CHANNEL_STATUS: ${{ secrets.CHANNEL_STATUS }}
-          CHANNEL_NEWS: ${{ secrets.CHANNEL_NEWS }}
-          # Fallback otomatis jika pakai webhook:
+          CHANNEL_ROBLOX: ${{ secrets.CHANNEL_ROBLOX }}
+          CHANNEL_EVADE: ${{ secrets.CHANNEL_EVADE }}
+          CHANNEL_TREND: ${{ secrets.CHANNEL_TREND }}
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          WEBHOOK_ROBLOX: ${{ secrets.WEBHOOK_ROBLOX }}
+          WEBHOOK_EVADE: ${{ secrets.WEBHOOK_EVADE }}
+          WEBHOOK_TREND: ${{ secrets.WEBHOOK_TREND }}
           GITHUB_TOKEN: ${{ github.token }}
-          FORCE_FIRST_RUN: ${{ github.event.inputs.force_first_run || 'false' }}
+          FORCE_FIRST_RUN: ${{ inputs.force_first_run || 'false' }}
+          DRY_RUN: ${{ inputs.dry_run || 'false' }}
         run: node watcher.js
+
       - name: Commit state & feed
+        if: ${{ inputs.dry_run != true }}
         run: |
-          if [ -n "$(git status --porcelain seen.json feed.json 2>/dev/null)" ]; then
-            git config user.name "github-actions[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add seen.json feed.json
-            git commit -m "chore: update roblox intel [skip ci]"
-            git pull --rebase --autostash
-            git push
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          if [ -f seen.json ]; then
+            git add seen.json
+          fi
+          if [ -f feed.json ]; then
+            git add feed.json
+          fi
+
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: update intel state [skip ci]"
+            git pull --rebase --autostash origin "${GITHUB_REF_NAME}"
+            git push origin HEAD:"${GITHUB_REF_NAME}"
+          else
+            echo "No state changes to commit."
           fi
